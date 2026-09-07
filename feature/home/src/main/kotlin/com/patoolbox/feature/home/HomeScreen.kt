@@ -88,7 +88,6 @@ fun HomeScreen(
     onCalibrationGuideClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onStartShow: () -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -104,7 +103,6 @@ fun HomeScreen(
         onCalibrationClick = onCalibrationClick,
         onCalibrationGuideClick = onCalibrationGuideClick,
         onSettingsClick = onSettingsClick,
-        onStartShow = onStartShow,
         modifier = modifier,
     )
 }
@@ -123,7 +121,6 @@ internal fun HomeScreen(
     onCalibrationGuideClick: () -> Unit,
     onSettingsClick: () -> Unit,
     modifier: Modifier = Modifier,
-    onStartShow: () -> Unit = {},
 ) {
     val dimens = LocalPaDimens.current
     val searchIndex = rememberToolSearchIndex()
@@ -229,7 +226,6 @@ internal fun HomeScreen(
                                 TodayShowCard(
                                     show = show,
                                     nowEpochMs = now,
-                                    onStart = onStartShow,
                                     onOpen = { onToolClick(ToolId.SHOW_RUNNER) },
                                 )
                             }
@@ -419,7 +415,6 @@ private fun LazyGridScope.landingSections(
 private fun TodayShowCard(
     show: PlannedShow,
     nowEpochMs: Long,
-    onStart: () -> Unit,
     onOpen: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -469,14 +464,6 @@ private fun TodayShowCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-        }
-        if (started) {
-            Button(
-                onClick = onStart,
-                modifier = Modifier.fillMaxWidth().height(dimens.minTouch * 1.3f),
-            ) {
-                Text(stringResource(R.string.home_today_start))
-            }
         }
         OutlinedButton(onClick = onOpen, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.home_today_open))

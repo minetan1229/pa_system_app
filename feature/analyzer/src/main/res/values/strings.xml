@@ -30,6 +30,18 @@
     <string name="analyzer_legend_live">いまの音</string>
     <string name="analyzer_legend_peak">ピーク保持</string>
     <string name="analyzer_legend_cursor">カーソル</string>
+    <string name="analyzer_legend_reference">今流している音</string>
+
+    <!-- 比較表示 -->
+    <string name="analyzer_compare">音源と比較</string>
+    <string name="analyzer_compare_not_playing">テスト信号が鳴っていません。信号発生器で再生すると重なります。</string>
+    <string name="analyzer_compare_delay">時間ずらし</string>
+    <string name="analyzer_compare_delay_mic">マイク側を %1$.0f ms 遅らせています</string>
+    <string name="analyzer_compare_delay_reference">今流している音を %1$.0f ms 遅らせています</string>
+    <string name="analyzer_compare_delay_none">ずらしなし</string>
+    <string name="analyzer_compare_delay_reset">戻す</string>
+    <string name="analyzer_reference_peaks">今流している音の山</string>
+    <string name="analyzer_saved_reference_label">今流している音</string>
 
     <string name="fft_title">スペクトラムアナライザ</string>
     <string name="fft_level_label">全帯域の平均レベル</string>

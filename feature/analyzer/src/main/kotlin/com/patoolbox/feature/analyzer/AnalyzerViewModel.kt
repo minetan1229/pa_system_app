@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioInputDevice
+import com.patoolbox.core.audio.AudioPlaybackEngine
 import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.CalibrationRepository
 import com.patoolbox.core.dsp.LogSpectrumMapper
@@ -18,6 +19,7 @@ import com.patoolbox.core.model.CalibrationProfile
 import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlin.math.roundToInt
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -84,11 +86,23 @@ data class AnalyzerPeak(
  * 残したいものは書き写してもらう前提（保存先を作るとどこに何があるか分からなくなる）。
  *
  * @param label 何回目の保存か。並べたときに順番が分かればよいので番号だけ持つ
+ * @param referencePeaks 比較表示中に保存した場合の、「今流している音」側の山。
+ *   比較していないときは空のまま
  */
 data class SavedPeakSet(
     val label: Int,
     val peaks: List<AnalyzerPeak>,
+    val referencePeaks: List<AnalyzerPeak> = emptyList(),
 )
+
+/**
+ * 比較表示の時間ずらし幅の上限（ミリ秒）。
+ *
+ * 解析はホップ間隔（FFT設定で決まる約43〜171ms）刻みでしか値を持てないため、
+ * ここで指定した値もその刻みに丸めて使う。到達差を目で合わせるためのラフな調整で、
+ * 音そのものには一切手を加えない（[AudioPlaybackEngine] の出力はそのまま）。
+ */
+const val COMPARE_DELAY_RANGE_MS = 500.0
 
 data class AnalyzerUiState(
     val isMeasuring: Boolean = false,
@@ -124,8 +138,24 @@ data class AnalyzerUiState(
     ),
     val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
+    /** 「今流している音」を重ねて見るか */
+    val compareEnabled: Boolean = false,
+    /** [com.patoolbox.core.audio.AudioPlaybackEngine] が今どこかの画面で鳴らしているか */
+    val referencePlaying: Boolean = false,
+    val referenceColumnsDb: FloatArray = FloatArray(0),
+    val referencePeakFrequencyHz: Double = 0.0,
+    val referencePeakLevelDb: Double = 0.0,
+    val referenceOverallLevelDb: Double = 0.0,
+    val referenceTopPeaks: List<AnalyzerPeak> = emptyList(),
+    /**
+     * 比較の時間ずらし（ミリ秒）。正でマイク側を待たせ、負で「今流している音」側を待たせる。
+     * ホップ間隔の倍数に丸めた値が入る。
+     */
+    val compareDelayMs: Double = 0.0,
 ) {
     val hasReading: Boolean get() = columnsDb.isNotEmpty()
+
+    val hasReferenceReading: Boolean get() = referenceColumnsDb.isNotEmpty()
 
     /**
      * 単位。
@@ -137,12 +167,26 @@ data class AnalyzerUiState(
      */
     val unitLabel: String get() = if (calibration.isCalibrated) "dB SPL" else "dB(目安)"
 
+    /**
+     * 「今流している音」側の単位。常に dBFS
+     * (アプリが生成した信号そのものを見るので、マイクの校正は関係ない)。
+     */
+    val referenceUnitLabel: String get() = "dBFS"
+
     /** カーソルの音名。ハウリングの帯域を人に伝えるときに使う */
     val cursorNote: String? get() = cursorHz?.let { NoteNames.fromFrequency(it)?.displayName }
 
     /** 一番出ている成分の音名。大表示の下に添える */
     val peakNote: String?
         get() = if (hasReading) NoteNames.fromFrequency(peakFrequencyHz)?.displayName else null
+
+    /** 「今流している音」側で一番出ている成分の音名 */
+    val referencePeakNote: String?
+        get() = if (hasReferenceReading) {
+            NoteNames.fromFrequency(referencePeakFrequencyHz)?.displayName
+        } else {
+            null
+        }
 }
 
 /**
@@ -156,6 +200,7 @@ data class AnalyzerUiState(
 class AnalyzerViewModel @Inject constructor(
     private val captureEngine: AudioCaptureEngine,
     private val calibrationRepository: CalibrationRepository,
+    private val playbackEngine: AudioPlaybackEngine,
     proGate: ProGate,
 ) : ViewModel() {
 
@@ -166,7 +211,23 @@ class AnalyzerViewModel @Inject constructor(
 
     private var pipeline = createPipeline(AnalyzerFftSize.MEDIUM, AnalyzerWindow.HANN)
 
+    /**
+     * 「今流している音」用の解析器。
+     *
+     * マイク側の [pipeline] と常に同じ FFT 点数・窓で作り直す(比較する2本の
+     * ホップ間隔を揃えないと、時間ずらしがフレーム単位で意味を持たなくなるため)。
+     */
+    private var referencePipeline = createPipeline(AnalyzerFftSize.MEDIUM, AnalyzerWindow.HANN)
+
     private var frameCounter = 0L
+
+    /**
+     * 直近フレームの控え。比較の時間ずらしは、片方をこの中から
+     * 何フレームか前のものに差し替えることで実現している(解析結果は
+     * ホップ間隔でしか値を持たないので、ずらし幅もその刻みに丸まる)。
+     */
+    private val environmentHistory = FrameHistory(COMPARE_HISTORY_CAPACITY)
+    private val referenceHistory = FrameHistory(COMPARE_HISTORY_CAPACITY)
 
     /**
      * スペクトログラムの履歴。
@@ -195,6 +256,14 @@ class AnalyzerViewModel @Inject constructor(
         // 未計測でも軸だけは描けるようにしておく。
         // 真っさらな画面より「20Hz〜20kHz の図が待っている」方が何をする画面か分かる
         _uiState.update { it.copy(frequencies = pipeline.frequencies) }
+
+        // 「今流している音」はこの画面を開く前から鳴っている場合があるので、
+        // 比較トグルとは独立に、鳴っているかどうかだけは常に拾っておく
+        viewModelScope.launch {
+            playbackEngine.isPlayingFlow.collect { playing ->
+                _uiState.update { it.copy(referencePlaying = playing) }
+            }
+        }
     }
 
     fun start() {
@@ -303,8 +372,12 @@ class AnalyzerViewModel @Inject constructor(
      */
     fun savePeaks() {
         val state = _uiState.value
-        if (state.topPeaks.isEmpty()) return
-        val entry = SavedPeakSet(label = state.savedPeaks.size + 1, peaks = state.topPeaks)
+        if (state.topPeaks.isEmpty() && state.referenceTopPeaks.isEmpty()) return
+        val entry = SavedPeakSet(
+            label = state.savedPeaks.size + 1,
+            peaks = state.topPeaks,
+            referencePeaks = if (state.compareEnabled) state.referenceTopPeaks else emptyList(),
+        )
         _uiState.update { it.copy(savedPeaks = listOf(entry) + it.savedPeaks) }
     }
 
@@ -312,8 +385,52 @@ class AnalyzerViewModel @Inject constructor(
         _uiState.update { it.copy(savedPeaks = emptyList()) }
     }
 
+    /**
+     * 「今流している音」を重ねるかどうか。
+     *
+     * 入れると [AudioPlaybackEngine] の差し込み口を取り、再生スレッドから流れてくる
+     * バッファを [referencePipeline] に通し始める。この口は1つしかないので、
+     * 別の画面が既に取っていれば奪う形になる(現状は1画面しか表に出ないので実害はない)。
+     */
+    fun toggleCompare() {
+        val enabled = !_uiState.value.compareEnabled
+        if (enabled) {
+            referenceHistory.clear()
+            playbackEngine.setTap { buffer, length ->
+                referencePipeline.accumulator.add(buffer, length) { frame -> onReferenceFrame(frame) }
+            }
+        } else {
+            playbackEngine.setTap(null)
+            referenceHistory.clear()
+            _uiState.update {
+                it.copy(
+                    referenceColumnsDb = FloatArray(0),
+                    referencePeakFrequencyHz = 0.0,
+                    referencePeakLevelDb = 0.0,
+                    referenceOverallLevelDb = 0.0,
+                    referenceTopPeaks = emptyList(),
+                    compareDelayMs = 0.0,
+                )
+            }
+        }
+        _uiState.update { it.copy(compareEnabled = enabled) }
+    }
+
+    /**
+     * 比較の時間ずらし。正でマイク側を、負で「今流している音」側を待たせる。
+     * 解析はホップ間隔でしか値を持たないので、その倍数に丸めて保持する。
+     */
+    fun setCompareDelayMs(requestedMs: Double) {
+        val hopMs = pipeline.hopSeconds * 1000.0
+        val clamped = requestedMs.coerceIn(-COMPARE_DELAY_RANGE_MS, COMPARE_DELAY_RANGE_MS)
+        val snapped = if (hopMs > 0.0) (clamped / hopMs).roundToInt() * hopMs else 0.0
+        _uiState.update { it.copy(compareDelayMs = snapped) }
+        updateDisplay()
+    }
+
     override fun onCleared() {
         captureEngine.stop()
+        playbackEngine.setTap(null)
     }
 
     private fun onFrame(frame: FloatArray) {
@@ -330,18 +447,71 @@ class AnalyzerViewModel @Inject constructor(
         spectrogram.push(snapshot.columnsDb)
 
         frameCounter++
-        _uiState.update {
-            it.copy(
-                frame = frameCounter,
+        environmentHistory.push(
+            ChannelFrame(
                 columnsDb = snapshot.columnsDb,
                 peakHoldDb = snapshot.peakHoldDb,
-                frequencies = pipeline.frequencies,
                 peakFrequencyHz = snapshot.peakFrequencyHz,
                 peakLevelDb = snapshot.peakLevelDb,
                 overallLevelDb = snapshot.overallLevelDb,
                 topPeaks = snapshot.topPeaks.map(::toAnalyzerPeak),
-                cursorLevelDb = it.cursorHz?.let { hz -> levelAt(hz, snapshot.columnsDb) }
+            ),
+        )
+        updateDisplay()
+    }
+
+    /**
+     * 「今流している音」側のフレーム。オフセットは常に0
+     * (校正はマイクの物理的な感度に対するものなので、アプリが生成した信号には無関係)。
+     */
+    private fun onReferenceFrame(frame: FloatArray) {
+        val state = _uiState.value
+        val snapshot = referencePipeline.analyze(
+            frame = frame,
+            smoothing = state.smoothing,
+            averagingCoefficient = state.averaging.coefficient,
+        )
+        referenceHistory.push(
+            ChannelFrame(
+                columnsDb = snapshot.columnsDb,
+                peakHoldDb = FloatArray(0),
+                peakFrequencyHz = snapshot.peakFrequencyHz,
+                peakLevelDb = snapshot.peakLevelDb,
+                overallLevelDb = snapshot.overallLevelDb,
+                topPeaks = snapshot.topPeaks.map(::toAnalyzerPeak),
+            ),
+        )
+        updateDisplay()
+    }
+
+    /**
+     * 2系統の直近フレームから、時間ずらしを適用した表示値を組み立てる。
+     * どちらかの新しいフレームが来るたびに呼ぶ。
+     */
+    private fun updateDisplay() {
+        val state = _uiState.value
+        val hopMs = pipeline.hopSeconds * 1000.0
+        val delayFrames = if (hopMs > 0.0) (state.compareDelayMs / hopMs).roundToInt() else 0
+        val env = environmentHistory.delayed((-delayFrames).coerceAtLeast(0))
+        val ref = referenceHistory.delayed(delayFrames.coerceAtLeast(0))
+
+        _uiState.update { s ->
+            s.copy(
+                frame = frameCounter,
+                columnsDb = env?.columnsDb ?: s.columnsDb,
+                peakHoldDb = env?.peakHoldDb ?: s.peakHoldDb,
+                frequencies = pipeline.frequencies,
+                peakFrequencyHz = env?.peakFrequencyHz ?: s.peakFrequencyHz,
+                peakLevelDb = env?.peakLevelDb ?: s.peakLevelDb,
+                overallLevelDb = env?.overallLevelDb ?: s.overallLevelDb,
+                topPeaks = env?.topPeaks ?: s.topPeaks,
+                cursorLevelDb = s.cursorHz?.let { hz -> env?.let { levelAt(hz, it.columnsDb) } }
                     ?: Double.NEGATIVE_INFINITY,
+                referenceColumnsDb = ref?.columnsDb ?: FloatArray(0),
+                referencePeakFrequencyHz = ref?.peakFrequencyHz ?: 0.0,
+                referencePeakLevelDb = ref?.peakLevelDb ?: 0.0,
+                referenceOverallLevelDb = ref?.overallLevelDb ?: 0.0,
+                referenceTopPeaks = ref?.topPeaks ?: emptyList(),
             )
         }
     }
@@ -360,6 +530,9 @@ class AnalyzerViewModel @Inject constructor(
 
     private fun rebuild(fftSize: AnalyzerFftSize, window: AnalyzerWindow) {
         pipeline = createPipeline(fftSize, window)
+        referencePipeline = createPipeline(fftSize, window)
+        environmentHistory.clear()
+        referenceHistory.clear()
         spectrogram.clear()
         _uiState.update { it.copy(frequencies = pipeline.frequencies) }
     }
@@ -382,5 +555,46 @@ class AnalyzerViewModel @Inject constructor(
     private companion object {
         /** 8k/50%重なりで約85msごとなので、300行で約25秒ぶん */
         const val SPECTROGRAM_HISTORY = 300
+
+        /**
+         * 時間ずらし用に控えるフレーム数。最も粗い設定(16k点、約171ms/フレーム)でも
+         * [COMPARE_DELAY_RANGE_MS] をまかなうには 4フレームで足りるが、
+         * 余裕を持たせておく。
+         */
+        const val COMPARE_HISTORY_CAPACITY = 64
     }
+}
+
+/** 比較の1系統ぶんのフレーム。マイク側・「今流している音」側の両方をこの形で控える */
+private data class ChannelFrame(
+    val columnsDb: FloatArray,
+    val peakHoldDb: FloatArray,
+    val peakFrequencyHz: Double,
+    val peakLevelDb: Double,
+    val overallLevelDb: Double,
+    val topPeaks: List<AnalyzerPeak>,
+)
+
+/**
+ * 直近 [capacity] フレームのリングバッファ。
+ *
+ * 比較の時間ずらしは「今のフレームではなく、何フレームか前のものを表示する」
+ * ことで実現している。ここに溜めておかないと過去へは戻れない。
+ */
+private class FrameHistory(private val capacity: Int) {
+    private val frames = ArrayDeque<ChannelFrame>()
+
+    fun push(frame: ChannelFrame) {
+        frames.addLast(frame)
+        while (frames.size > capacity) frames.removeFirst()
+    }
+
+    /** [framesBack] 個前のフレーム。溜まっている範囲を超えたら一番古いものに丸める */
+    fun delayed(framesBack: Int): ChannelFrame? {
+        if (frames.isEmpty()) return null
+        val index = (frames.size - 1 - framesBack).coerceIn(0, frames.size - 1)
+        return frames[index]
+    }
+
+    fun clear() = frames.clear()
 }

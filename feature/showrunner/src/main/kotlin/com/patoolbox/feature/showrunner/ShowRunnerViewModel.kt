@@ -435,20 +435,6 @@ class ShowRunnerViewModel @Inject constructor(
         startItem(id, elapsedMillis = elapsed)
     }
 
-    /**
-     * ホームの「スタートしますか？」から入ってきたときの開始。
-     * 当たっている項目があればそこから、無ければ先頭から始める。
-     */
-    fun startFromNow() {
-        if (local.value.activeItemId != null) return
-        if (local.value.suggestedItemId != null) {
-            startSuggested()
-            return
-        }
-        val first = local.value.schedule.firstOrNull() ?: return
-        startItem(first.id)
-    }
-
     // --- 進行表 ---
 
     /**

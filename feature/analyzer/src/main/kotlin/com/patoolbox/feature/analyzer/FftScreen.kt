@@ -17,6 +17,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -105,6 +106,11 @@ fun FftScreen(
                         harmonics = if (uiState.showHarmonics) HARMONIC_ORDERS else 0,
                         height = maxHeight,
                         modifier = Modifier.fillMaxWidth(),
+                        referenceColumnsDb = if (uiState.compareEnabled) {
+                            uiState.referenceColumnsDb
+                        } else {
+                            FloatArray(0)
+                        },
                     )
                     TextButton(
                         onClick = { fullscreenLandscape = false },
@@ -170,6 +176,12 @@ fun FftScreen(
                                     MaterialTheme.colorScheme.error,
                             )
                         }
+                        if (uiState.compareEnabled) {
+                            add(
+                                stringResource(R.string.analyzer_legend_reference) to
+                                    MaterialTheme.colorScheme.secondary,
+                            )
+                        }
                     },
                 )
 
@@ -182,7 +194,19 @@ fun FftScreen(
                     onCursorChange = { hz -> hz?.let(viewModel::setCursor) },
                     harmonics = if (uiState.showHarmonics) HARMONIC_ORDERS else 0,
                     height = 240.dp,
+                    referenceColumnsDb = if (uiState.compareEnabled) {
+                        uiState.referenceColumnsDb
+                    } else {
+                        FloatArray(0)
+                    },
                 )
+
+                if (uiState.compareEnabled) {
+                    CompareCard(
+                        uiState = uiState,
+                        onDelayChange = viewModel::setCompareDelayMs,
+                    )
+                }
 
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -202,7 +226,8 @@ fun FftScreen(
                     // 保存は測定中に一番よく押す操作なので、設定の奥ではなく図のすぐ下に置く
                     OutlinedButton(
                         onClick = viewModel::savePeaks,
-                        enabled = uiState.topPeaks.isNotEmpty(),
+                        enabled = uiState.topPeaks.isNotEmpty() ||
+                            (uiState.compareEnabled && uiState.referenceTopPeaks.isNotEmpty()),
                         modifier = Modifier.weight(1f).heightIn(min = dimens.minTouch),
                     ) {
                         Text(stringResource(R.string.analyzer_save_peaks))
@@ -238,6 +263,11 @@ fun FftScreen(
                         onClick = viewModel::toggleHarmonics,
                         label = { Text(stringResource(R.string.analyzer_harmonics)) },
                     )
+                    FilterChip(
+                        selected = uiState.compareEnabled,
+                        onClick = viewModel::toggleCompare,
+                        label = { Text(stringResource(R.string.analyzer_compare)) },
+                    )
                 }
                 if (uiState.peakHold) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -261,9 +291,18 @@ fun FftScreen(
 
                 PeakList(peaks = uiState.topPeaks, unitLabel = uiState.unitLabel)
 
+                if (uiState.compareEnabled) {
+                    PeakList(
+                        title = stringResource(R.string.analyzer_reference_peaks),
+                        peaks = uiState.referenceTopPeaks,
+                        unitLabel = uiState.referenceUnitLabel,
+                    )
+                }
+
                 SavedPeaks(
                     saved = uiState.savedPeaks,
                     unitLabel = uiState.unitLabel,
+                    referenceUnitLabel = uiState.referenceUnitLabel,
                     onClear = viewModel::clearSavedPeaks,
                 )
 
@@ -410,15 +449,80 @@ private fun CursorCard(
 }
 
 /**
+ * 「音源と比較」を入れたときのカード。
+ *
+ * 信号発生器が鳴っていなければ、重ねる線が出ない理由をここで伝える。
+ * 時間ずらしは解析のホップ間隔（数十〜百数十ms）刻みでしか動かせないので、
+ * スライダーの値もその刻みに丸まる（[AnalyzerViewModel.setCompareDelayMs]）。
+ */
+@Composable
+private fun CompareCard(
+    uiState: AnalyzerUiState,
+    onDelayChange: (Double) -> Unit,
+) {
+    val dimens = LocalPaDimens.current
+    PaCard(modifier = Modifier.fillMaxWidth(), contentPadding = dimens.spaceMd) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            if (!uiState.referencePlaying) {
+                Text(
+                    text = stringResource(R.string.analyzer_compare_not_playing),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.analyzer_compare_delay),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (uiState.compareDelayMs != 0.0) {
+                    TextButton(onClick = { onDelayChange(0.0) }) {
+                        Text(stringResource(R.string.analyzer_compare_delay_reset))
+                    }
+                }
+            }
+            Slider(
+                value = uiState.compareDelayMs.toFloat(),
+                onValueChange = { onDelayChange(it.toDouble()) },
+                valueRange = -COMPARE_DELAY_RANGE_MS.toFloat()..COMPARE_DELAY_RANGE_MS.toFloat(),
+            )
+            Text(
+                text = when {
+                    uiState.compareDelayMs > 0.0 ->
+                        stringResource(R.string.analyzer_compare_delay_mic, uiState.compareDelayMs)
+                    uiState.compareDelayMs < 0.0 ->
+                        stringResource(
+                            R.string.analyzer_compare_delay_reference,
+                            -uiState.compareDelayMs,
+                        )
+                    else -> stringResource(R.string.analyzer_compare_delay_none)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
  * 目立っている山の一覧。
  *
  * 「1つの山の肩」で表が埋まらないよう、1/3オクターブ以上離れたものだけを出している
  * （[com.patoolbox.core.dsp.SpectrumPipeline] 側で選別）。
  */
 @Composable
-private fun PeakList(peaks: List<AnalyzerPeak>, unitLabel: String) {
+private fun PeakList(
+    peaks: List<AnalyzerPeak>,
+    unitLabel: String,
+    title: String = stringResource(R.string.analyzer_peaks),
+) {
     Text(
-        text = stringResource(R.string.analyzer_peaks),
+        text = title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
@@ -445,6 +549,7 @@ private fun PeakList(peaks: List<AnalyzerPeak>, unitLabel: String) {
 private fun SavedPeaks(
     saved: List<SavedPeakSet>,
     unitLabel: String,
+    referenceUnitLabel: String,
     onClear: () -> Unit,
 ) {
     if (saved.isEmpty()) return
@@ -474,6 +579,16 @@ private fun SavedPeaks(
             )
             for (peak in entry.peaks) {
                 PeakRow(peak = peak, unitLabel = unitLabel)
+            }
+            if (entry.referencePeaks.isNotEmpty()) {
+                Text(
+                    text = stringResource(R.string.analyzer_saved_reference_label),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.secondary,
+                )
+                for (peak in entry.referencePeaks) {
+                    PeakRow(peak = peak, unitLabel = referenceUnitLabel)
+                }
             }
         }
 

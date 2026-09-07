@@ -58,7 +58,6 @@ include(":feature:tuner")
 include(":feature:metronome")
 include(":feature:calc")
 include(":feature:reference")
-include(":feature:feedback")
 // スイープ測定（ディレイ実測・極性・残響）。3ツールで測定行為が同じなので1モジュール
 include(":feature:measure")
 // FFT アナライザとスペクトログラム。同じ解析結果の別の見せ方なので1モジュール

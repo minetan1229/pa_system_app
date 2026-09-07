@@ -113,7 +113,6 @@ dependencies {
     implementation(project(":feature:metronome"))
     implementation(project(":feature:calc"))
     implementation(project(":feature:reference"))
-    implementation(project(":feature:feedback"))
     implementation(project(":feature:measure"))
     implementation(project(":feature:analyzer"))
     implementation(project(":feature:stageplot"))

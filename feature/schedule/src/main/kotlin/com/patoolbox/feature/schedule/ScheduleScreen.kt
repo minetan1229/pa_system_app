@@ -4,7 +4,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -12,8 +14,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -33,6 +32,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.patoolbox.core.designsystem.component.BigReadout
+import com.patoolbox.core.designsystem.component.PaNotice
+import com.patoolbox.core.designsystem.component.PaPanel
+import com.patoolbox.core.designsystem.component.PaPill
+import com.patoolbox.core.designsystem.component.PaTone
+import com.patoolbox.core.designsystem.component.content
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
 import com.patoolbox.core.model.TimelineEntry
 import com.patoolbox.core.model.ToolId
@@ -40,6 +45,14 @@ import com.patoolbox.core.ui.DateTimeText
 import com.patoolbox.core.ui.component.PaToolScaffold
 import com.patoolbox.core.ui.R as CoreUiR
 
+/**
+ * 進行表。
+ *
+ * デザインシステム（[PaPanel]/[PaNotice]/[PaPill]/[BigReadout]）に揃えてある。
+ * 本番中に同じ進行表を見せる [com.patoolbox.feature.showrunner.ShowRunnerScreen] の
+ * 進行表節と見た目を合わせているので、案件管理でここを組んでも本番画面でも
+ * 「同じもの」に見える。
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScheduleScreen(
@@ -77,63 +90,51 @@ fun ScheduleScreen(
             }
         },
     ) { innerPadding ->
-        Column(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = dimens.gutter),
+            verticalArrangement = Arrangement.spacedBy(dimens.spaceSm),
+            contentPadding = PaddingValues(
+                top = dimens.gutterSmall,
+                bottom = dimens.gutter,
+            ),
         ) {
-            Text(
-                text = if (uiState.hasAnchor) {
-                    stringResource(
-                        R.string.schedule_anchor_start,
-                        DateTimeText.formatTime(uiState.anchorEpochMs),
-                    )
-                } else {
-                    stringResource(R.string.schedule_no_anchor)
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                text = stringResource(
-                    R.string.schedule_total,
-                    uiState.totalMinutes / 60,
-                    uiState.totalMinutes % 60,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
+            item(key = "summary") {
+                BigReadout(
+                    value = "%d:%02d".format(uiState.totalMinutes / 60, uiState.totalMinutes % 60),
+                    label = stringResource(R.string.schedule_total_label),
+                    caption = if (uiState.hasAnchor) {
+                        stringResource(
+                            R.string.schedule_anchor_start,
+                            DateTimeText.formatTime(uiState.anchorEpochMs),
+                        )
+                    } else {
+                        stringResource(R.string.schedule_no_anchor)
+                    },
+                    modifier = Modifier.padding(vertical = dimens.spaceSm),
+                )
+            }
 
-            uiState.overrunning.forEach { entry ->
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.errorContainer,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(R.string.schedule_overrun, entry.item.title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.padding(12.dp),
+            if (uiState.overrunning.isNotEmpty()) {
+                item(key = "overrun") {
+                    PaNotice(
+                        title = stringResource(R.string.schedule_overrun_title),
+                        body = uiState.overrunning.joinToString("\n") { it.item.title },
+                        tone = PaTone.DANGER,
                     )
                 }
             }
 
-            Text(
-                text = stringResource(R.string.schedule_note),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(vertical = 4.dp),
-            )
-
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.fillMaxSize(),
-            ) {
+            if (uiState.entries.isEmpty()) {
+                item(key = "empty") {
+                    PaNotice(
+                        title = stringResource(R.string.schedule_empty),
+                        tone = PaTone.INFO,
+                    )
+                }
+            } else {
                 items(uiState.entries, key = { it.item.id }) { entry ->
                     ScheduleRow(
                         entry = entry,
@@ -142,14 +143,23 @@ fun ScheduleScreen(
                         onDelete = { viewModel.delete(entry.item) },
                     )
                 }
-                item {
-                    OutlinedButton(
-                        onClick = { showAdd = true },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = dimens.gutterSmall),
-                    ) { Text(stringResource(R.string.schedule_add)) }
-                }
+            }
+
+            item(key = "add") {
+                OutlinedButton(
+                    onClick = { showAdd = true },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = dimens.spaceXs),
+                ) { Text(stringResource(R.string.schedule_add)) }
+            }
+
+            item(key = "note") {
+                PaNotice(
+                    title = stringResource(R.string.schedule_note_title),
+                    body = stringResource(R.string.schedule_note),
+                    tone = PaTone.INFO,
+                )
             }
         }
     }
@@ -173,54 +183,32 @@ private fun ScheduleRow(
     onDown: () -> Unit,
     onDelete: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(
-            containerColor = if (entry.isAnchor) {
-                MaterialTheme.colorScheme.surfaceContainerHigh
-            } else {
-                MaterialTheme.colorScheme.surfaceContainer
-            },
-        ),
+    val dimens = LocalPaDimens.current
+    val tone = if (entry.isAnchor) PaTone.BRAND else PaTone.NEUTRAL
+
+    PaPanel(
+        title = entry.item.title,
+        subtitle = if (entry.item.owner.isNotBlank()) entry.item.owner else null,
+        rail = tone.content(),
+        trailing = {
+            PaPill(
+                text = stringResource(
+                    R.string.schedule_range,
+                    DateTimeText.formatTime(entry.startAtEpochMs),
+                    DateTimeText.formatTime(entry.endAtEpochMs),
+                ),
+                tone = tone,
+            )
+        },
     ) {
         Row(
-            modifier = Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(dimens.spaceSm),
         ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = stringResource(
-                        R.string.schedule_range,
-                        DateTimeText.formatTime(entry.startAtEpochMs),
-                        DateTimeText.formatTime(entry.endAtEpochMs),
-                    ),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = if (entry.isAnchor) {
-                        MaterialTheme.colorScheme.tertiary
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                )
-                Text(
-                    text = entry.item.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                if (entry.item.owner.isNotBlank() || entry.isAnchor) {
-                    Text(
-                        text = buildString {
-                            append(entry.item.owner)
-                            if (entry.isAnchor) {
-                                if (isNotEmpty()) append(" / ")
-                                append(stringResource(R.string.schedule_anchor_label))
-                            }
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            if (entry.isAnchor) {
+                PaPill(text = stringResource(R.string.schedule_anchor_label), tone = PaTone.BRAND)
             }
+            Spacer(modifier = Modifier.weight(1f))
             TextButton(onClick = onUp) { Text(stringResource(R.string.schedule_up)) }
             TextButton(onClick = onDown) { Text(stringResource(R.string.schedule_down)) }
             TextButton(onClick = onDelete) {
@@ -244,6 +232,11 @@ private fun AddItemDialog(
     var owner by rememberSaveable { mutableStateOf("") }
     var fixedTime by rememberSaveable { mutableStateOf("") }
 
+    val minutesValue = minutes.toIntOrNull()
+    val minutesValid = minutesValue != null && minutesValue in 1..ScheduleViewModel.MAX_MINUTES
+    val fixedTimeValid = fixedTime.isBlank() || DateTimeText.parseTime(fixedTime) != null
+    val canConfirm = title.isNotBlank() && minutesValid && fixedTimeValid
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.schedule_add)) },
@@ -260,6 +253,10 @@ private fun AddItemDialog(
                     onValueChange = { minutes = it },
                     label = { Text(stringResource(R.string.schedule_duration)) },
                     singleLine = true,
+                    isError = minutes.isNotBlank() && !minutesValid,
+                    supportingText = if (minutes.isNotBlank() && !minutesValid) {
+                        { Text(stringResource(R.string.schedule_duration_invalid)) }
+                    } else null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
                 OutlinedTextField(
@@ -273,18 +270,23 @@ private fun AddItemDialog(
                     onValueChange = { fixedTime = it },
                     label = { Text(stringResource(R.string.schedule_fixed_time)) },
                     singleLine = true,
+                    isError = !fixedTimeValid,
+                    supportingText = if (!fixedTimeValid) {
+                        { Text(stringResource(R.string.schedule_fixed_time_invalid)) }
+                    } else null,
                 )
             }
         },
         confirmButton = {
             TextButton(
+                enabled = canConfirm,
                 onClick = {
                     val date = eventDateEpochMs?.let {
                         DateTimeText.parseDate(DateTimeText.formatDate(it))
                     }
                     val fixedStart = DateTimeText.parseTime(fixedTime)
                         ?.let { DateTimeText.toEpochMs(date, it) }
-                    onAdd(title, minutes.toIntOrNull() ?: 0, owner, fixedStart)
+                    onAdd(title.trim(), minutesValue ?: 0, owner, fixedStart)
                 },
             ) { Text(stringResource(R.string.schedule_add)) }
         },

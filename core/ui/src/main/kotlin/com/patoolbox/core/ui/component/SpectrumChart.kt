@@ -109,6 +109,9 @@ data class SpectrumMarker(
  * @param harmonics カーソルの倍音を何次まで薄く示すか。0 なら出さない。
  *   ハムは 50/100/150Hz と等間隔に並ぶので、基音に合わせると一目で見分けられる
  * @param markers 波形に重ねる印。ハウリング検出の結果を出すのに使う
+ * @param referenceColumnsDb 比較表示用の、もう1系統のカラム。
+ *   「今流している音」と「マイクで拾った音」を重ねて見るときに使う。
+ *   [columnsDb] と塗り分けるため、塗りは付けず線だけで描く
  */
 @Composable
 fun SpectrumChart(
@@ -123,11 +126,13 @@ fun SpectrumChart(
     markers: List<SpectrumMarker> = emptyList(),
     showAxis: Boolean = true,
     height: Dp = 240.dp,
+    referenceColumnsDb: FloatArray = FloatArray(0),
 ) {
     val textMeasurer = rememberTextMeasurer()
     val lineColor = MaterialTheme.colorScheme.primary
     val fillColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
     val peakColor = MaterialTheme.colorScheme.tertiary
+    val referenceColor = MaterialTheme.colorScheme.secondary
     val cursorColor = MaterialTheme.colorScheme.error
     val gridColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -185,6 +190,13 @@ fun SpectrumChart(
 
         if (columnsDb.isNotEmpty()) {
             drawTrace(columnsDb, range, axisWidth, plotWidth, plotHeight, lineColor, fillColor, TRACE_WIDTH)
+        }
+        // 比較トレースは塗りの上に線だけで重ねる
+        if (referenceColumnsDb.isNotEmpty()) {
+            drawTrace(
+                referenceColumnsDb, range, axisWidth, plotWidth, plotHeight,
+                referenceColor, null, TRACE_WIDTH,
+            )
         }
         if (peakHoldDb.isNotEmpty()) {
             drawTrace(peakHoldDb, range, axisWidth, plotWidth, plotHeight, peakColor, null, PEAK_WIDTH)

@@ -23,7 +23,6 @@ import com.patoolbox.feature.calc.CalcScreen
 import com.patoolbox.feature.calc.toCalcTabOrNull
 import com.patoolbox.feature.calibration.CalibrationGuideScreen
 import com.patoolbox.feature.calibration.CalibrationScreen
-import com.patoolbox.feature.feedback.FeedbackScreen
 import com.patoolbox.feature.home.HomeScreen
 import com.patoolbox.feature.home.ToolListScreen
 import com.patoolbox.feature.job.JobDetailScreen
@@ -37,6 +36,7 @@ import com.patoolbox.feature.recorder.RecorderScreen
 import com.patoolbox.feature.reference.ReferenceScreen
 import com.patoolbox.feature.reference.toReferenceTabOrNull
 import com.patoolbox.feature.patch.PatchSheetScreen
+import com.patoolbox.feature.rta.RtaMode
 import com.patoolbox.feature.rta.RtaScreen
 import com.patoolbox.feature.siggen.SigGenScreen
 import com.patoolbox.feature.schedule.ScheduleScreen
@@ -61,14 +61,7 @@ data object HomeRoute
  * Phase が進んで画面が増えても、ホーム側は ToolId を渡すだけで済む。
  */
 @Serializable
-data class ToolRoute(
-    val toolId: String,
-    /**
-     * 開いた直後に走らせるか。いまは本番万能コントローラーだけが見ている
-     * （ホームの「もう始まっています。スタートしますか？」から入ったとき true）。
-     */
-    val autoStart: Boolean = false,
-)
+data class ToolRoute(val toolId: String)
 
 /**
  * 道具の一覧。
@@ -135,11 +128,6 @@ fun PaNavHost(
                 onCalibrationClick = { navController.navigate(CalibrationRoute) },
                 onCalibrationGuideClick = { navController.navigate(CalibrationGuideRoute) },
                 onSettingsClick = { navController.navigate(SettingsRoute) },
-                onStartShow = {
-                    navController.navigate(
-                        ToolRoute(ToolId.SHOW_RUNNER.name, autoStart = true),
-                    )
-                },
             )
         }
 
@@ -153,7 +141,6 @@ fun PaNavHost(
             } else {
                 ToolDestination(
                     tool = tool,
-                    autoStart = route.autoStart,
                     onBack = { navController.popBackStack() },
                     onOpenCalibration = { navController.navigate(CalibrationRoute) },
                     onOpenPatchSheet = { sheetId ->
@@ -238,7 +225,6 @@ fun PaNavHost(
 @Composable
 private fun ToolDestination(
     tool: ToolId,
-    autoStart: Boolean,
     onBack: () -> Unit,
     onOpenCalibration: () -> Unit,
     onOpenPatchSheet: (Long) -> Unit,
@@ -256,7 +242,8 @@ private fun ToolDestination(
 
         ToolId.SPL_LOGGER -> SplLogScreen(onBack = onBack)
 
-        ToolId.RTA -> RtaScreen(onBack = onBack)
+        // RTA とハウリング検出は同じ画面(タブ切替)の別の見せ方
+        ToolId.RTA -> RtaScreen(onBack = onBack, initialMode = RtaMode.BAND)
 
         // FFT とスペクトログラムは同じ解析結果の別の見せ方
         ToolId.FFT -> FftScreen(onBack = onBack)
@@ -265,7 +252,7 @@ private fun ToolDestination(
 
         ToolId.SIGNAL_GENERATOR -> SigGenScreen(onBack = onBack)
 
-        ToolId.FEEDBACK_FINDER -> FeedbackScreen(onBack = onBack)
+        ToolId.FEEDBACK_FINDER -> RtaScreen(onBack = onBack, initialMode = RtaMode.FEEDBACK)
 
         // 3つとも「スイープを鳴らして録る」1回の測定。画面だけ問いに合わせて分けている
         ToolId.DELAY_FINDER -> DelayFinderScreen(onBack = onBack)
@@ -309,7 +296,6 @@ private fun ToolDestination(
 
         ToolId.SHOW_RUNNER -> ShowRunnerScreen(
             onBack = onBack,
-            autoStart = autoStart,
             onOpenSchedules = onOpenSchedules,
         )
 

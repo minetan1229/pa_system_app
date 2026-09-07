@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,14 +100,13 @@ import com.patoolbox.core.ui.R as CoreUiR
  * 帯域ごとの直し方（[BandDictionary]）まで**この画面の中で**開けるようにしてある
  * （別画面へ飛ばすと、本番中は戻ってこられない）。
  *
- * @param autoStart ホームの「もう始まっています」から入ってきたとき true。
- *   読み込み済みの進行表の、いま当たっている項目から数え始める
+ * どこから入ってきても、進行は必ずこの画面のボタンを押してから始まる。
+ * ホームから開いた瞬間に自動でカウントダウンが走り出すことはない。
  */
 @Composable
 fun ShowRunnerScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    autoStart: Boolean = false,
     onOpenSchedules: () -> Unit = {},
     viewModel: ShowRunnerViewModel = hiltViewModel(),
 ) {
@@ -135,13 +133,6 @@ fun ShowRunnerScreen(
         viewModel.refreshNotificationPolicy()
         viewModel.refreshSchedulePosition()
         onPauseOrDispose { }
-    }
-
-    // ホームから「スタート」で入ってきたとき。進行表が読み込まれ次第、1度だけ走らせる
-    LaunchedEffect(autoStart, uiState.schedule.isNotEmpty()) {
-        if (autoStart && uiState.schedule.isNotEmpty() && uiState.activeItemId == null) {
-            viewModel.startFromNow()
-        }
     }
 
     PaToolScaffold(
