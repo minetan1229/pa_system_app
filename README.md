@@ -10,6 +10,9 @@
   <a href="https://github.com/minetan1229/pa_system_app/actions/workflows/ci.yml">
     <img src="https://img.shields.io/github/actions/workflow/status/minetan1229/pa_system_app/ci.yml?branch=main&label=%F0%9F%A7%AA%20CI&style=flat-square&color=75C46B" alt="CI">
   </a>
+  <a href="https://github.com/minetan1229/pa_system_app/releases/latest">
+    <img src="https://img.shields.io/github/v/release/minetan1229/pa_system_app?label=%F0%9F%93%A6%20Release&style=flat-square&color=00ACD7" alt="Latest Release">
+  </a>
   <a href="dist/pa-toolbox-v0.10.0.apk">
     <img src="https://img.shields.io/badge/%F0%9F%93%B1%20Android-8.0%2B%20(API%2026)-3DDC84?style=flat-square" alt="Android 8.0+">
   </a>
@@ -35,7 +38,7 @@
 
 Android 8.0（API 26）以降の端末に APK を入れるだけで、全39ツールをそのまま利用できます。
 
-- 📦 [**PA Toolbox v0.10.0 をダウンロード（APK）**](dist/pa-toolbox-v0.10.0.apk)
+- 📦 [**最新リリース（APK）をダウンロード（GitHub Releases）**](https://github.com/minetan1229/pa_system_app/releases/latest)
 
 ソースからビルド・検証する場合:
 
@@ -49,7 +52,7 @@ cd pa_system_app
 
 ### APK からのインストール
 
-1. [`dist/pa-toolbox-v0.10.0.apk`](dist/pa-toolbox-v0.10.0.apk) を端末に保存してタップする
+1. [GitHub Releases](https://github.com/minetan1229/pa_system_app/releases/latest) の **Assets** から最新の `pa-toolbox-v*.apk` をダウンロードしてタップする
 2. 「提供元不明のアプリ」のインストール許可を求められたら許可する
 3. インストール後にアプリを起動する
 
@@ -78,6 +81,17 @@ cd pa_system_app
 ```
 
 > リリースビルドで独自の署名鍵を使う場合は、プロジェクトルートに `keystore.properties`（`storeFile`, `storePassword`, `keyAlias`, `keyPassword`）を配置してください。未配置時はデバッグ鍵で署名されます。
+
+### GitHub Releases への自動公開
+
+`v*` 形式のタグ（例: `v0.10.0`）を push するか、GitHub Actions の **Release** ワークフローを手動実行（`Run workflow`）すると、リリース APK と `SHA256SUMS.txt` が自動ビルドされて GitHub Releases に公開されます。
+
+```bash
+git tag v0.10.0
+git push origin v0.10.0
+```
+
+GitHub Actions 上で本番署名鍵を使う場合は、リポジトリの Secrets に `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` を登録してください（未設定の場合はデバッグ鍵で署名されます）。
 
 ## 🎯 Features
 
