@@ -49,13 +49,16 @@ jobs:
           echo "tag=${TAG_NAME}" >> "${GITHUB_OUTPUT}"
 
       - name: Configure release signing (optional)
-        if: ${{ secrets.KEYSTORE_BASE64 != '' }}
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ -z "${KEYSTORE_BASE64}" ]; then
+            echo "No release keystore secret configured; falling back to debug signing."
+            exit 0
+          fi
           echo "${KEYSTORE_BASE64}" | base64 --decode > upload.keystore
           cat <<PROPS > keystore.properties
           storeFile=upload.keystore
