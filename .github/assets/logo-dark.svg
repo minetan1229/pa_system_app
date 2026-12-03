@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 110" width="420" height="110" role="img" aria-label="PA Toolbox">
+  <defs>
+    <linearGradient id="accent-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2AD1F5"/>
+      <stop offset="100%" stop-color="#00ACD7"/>
+    </linearGradient>
+  </defs>
+  <rect x="10" y="15" width="80" height="80" rx="18" fill="url(#accent-dark)"/>
+  <g fill="#0D1117">
+    <rect x="25" y="45" width="7" height="20" rx="3.5"/>
+    <rect x="37" y="31" width="7" height="48" rx="3.5"/>
+    <rect x="49" y="39" width="7" height="32" rx="3.5"/>
+    <rect x="61" y="26" width="7" height="58" rx="3.5"/>
+    <rect x="73" y="43" width="7" height="24" rx="3.5"/>
+  </g>
+  <text x="110" y="62" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="42" font-weight="800" fill="#F0F6FC" letter-spacing="-0.5">PA Toolbox</text>
+  <text x="112" y="86" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="500" fill="#8B949E" letter-spacing="0.4">LIVE SOUND ENGINEERING SUITE FOR ANDROID</text>
+</svg>
