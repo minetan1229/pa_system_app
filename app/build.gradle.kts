@@ -22,7 +22,6 @@ android {
     namespace = "com.patoolbox"
 
     defaultConfig {
-        // 公開前に自分のドメインに合わせて変更する（applicationId は後から変えられない）
         applicationId = "com.patoolbox"
         versionCode = 1
         versionName = "1.0.0"
