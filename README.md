@@ -13,7 +13,7 @@
   <a href="https://github.com/minetan1229/pa_system_app/releases/latest">
     <img src="https://img.shields.io/github/v/release/minetan1229/pa_system_app?label=%F0%9F%93%A6%20Release&style=flat-square&color=00ACD7" alt="Latest Release">
   </a>
-  <a href="dist/pa-toolbox-v0.10.0.apk">
+  <a href="https://github.com/minetan1229/pa_system_app/releases/latest">
     <img src="https://img.shields.io/badge/%F0%9F%93%B1%20Android-8.0%2B%20(API%2026)-3DDC84?style=flat-square" alt="Android 8.0+">
   </a>
   <a href="gradle/libs.versions.toml">
@@ -84,11 +84,11 @@ cd pa_system_app
 
 ### GitHub Releases への自動公開
 
-`v*` 形式のタグ（例: `v0.10.0`）を push するか、GitHub Actions の **Release** ワークフローを手動実行（`Run workflow`）すると、リリース APK と `SHA256SUMS.txt` が自動ビルドされて GitHub Releases に公開されます。
+`v*` 形式のタグ（例: `v1.0.0`）を push するか、GitHub Actions の **Release** ワークフローを手動実行（`Run workflow`）すると、リリース APK と `SHA256SUMS.txt` が自動ビルドされて GitHub Releases に公開されます。
 
 ```bash
-git tag v0.10.0
-git push origin v0.10.0
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
 GitHub Actions 上で本番署名鍵を使う場合は、リポジトリの Secrets に `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` を登録してください（未設定の場合はデバッグ鍵で署名されます）。
