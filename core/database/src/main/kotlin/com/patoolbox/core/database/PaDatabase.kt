@@ -37,7 +37,7 @@ import com.patoolbox.core.database.entity.StagePlotEntity
  * 端末内の唯一のDB。
  *
  * 測定ログ（MeasurementSample）は行数が膨大になるので、
- * Phase 4 で追加するときはバンドデータを BLOB に丸め、保持期間の自動削除も併せて入れる。
+ * 将来的に時系列バンドデータを追加する場合は、BLOB への圧縮と保持期間の自動削除を併せて設計する。
  *
  * スキーマは schemas/ にコミットしている。テーブル追加だけの変更は
  * AutoMigration で済むので、破壊的マイグレーションは使わない。

@@ -57,7 +57,7 @@ interface RecordingDao {
     @Query("SELECT * FROM recordings ORDER BY startedAtEpochMs DESC")
     suspend fun all(): List<RecordingEntity>
 
-    /** 無料版の保存件数制限の判定に使う。 */
+    /** 保存済みの測定ログ件数を返す。 */
     @Query("SELECT COUNT(*) FROM recordings")
     suspend fun count(): Int
 

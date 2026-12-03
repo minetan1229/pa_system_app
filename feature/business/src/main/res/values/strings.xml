@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="business_pro">Pro が必要です</string>
     <string name="business_save">保存</string>
     <string name="business_cancel">キャンセル</string>
     <string name="business_delete">削除</string>

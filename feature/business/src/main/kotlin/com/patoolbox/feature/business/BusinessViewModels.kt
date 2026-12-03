@@ -3,7 +3,6 @@ package com.patoolbox.feature.business
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.calc.InvoiceCalculator
 import com.patoolbox.core.calc.InvoiceLine
 import com.patoolbox.core.calc.InvoiceTotals
@@ -26,7 +25,6 @@ import com.patoolbox.core.model.GearItem
 import com.patoolbox.core.model.GearStatus
 import com.patoolbox.core.model.Invoice
 import com.patoolbox.core.model.InvoiceLineItem
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.Snapshot
 import com.patoolbox.core.model.SnapshotChannel
 import com.patoolbox.core.model.WorkLogEntry
@@ -57,7 +55,6 @@ private inline fun <reified T : Enum<T>> String.toEnumOr(fallback: T): T =
 data class GearUiState(
     val items: List<GearItem> = emptyList(),
     val filter: GearCategory? = null,
-    val proStatus: ProStatus = ProStatus.Free,
 ) {
     val visible: List<GearItem>
         get() = filter?.let { category -> items.filter { it.category == category } } ?: items
@@ -69,7 +66,6 @@ data class GearUiState(
 @HiltViewModel
 class GearViewModel @Inject constructor(
     private val repository: GearRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val filter = MutableStateFlow<GearCategory?>(null)
@@ -77,9 +73,8 @@ class GearViewModel @Inject constructor(
     val uiState: StateFlow<GearUiState> = combine(
         repository.observeAll(),
         filter,
-        proGate.proStatus,
-    ) { items, category, proStatus ->
-        GearUiState(items = items, filter = category, proStatus = proStatus)
+    ) { items, category ->
+        GearUiState(items = items, filter = category)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), GearUiState())
 
     fun setFilter(category: GearCategory?) = filter.update { category }
@@ -97,25 +92,20 @@ class GearViewModel @Inject constructor(
 
 data class SnapshotListUiState(
     val snapshots: List<Snapshot> = emptyList(),
-    val proStatus: ProStatus = ProStatus.Free,
 )
 
 @HiltViewModel
 class SnapshotListViewModel @Inject constructor(
     private val repository: SnapshotRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
-    val uiState: StateFlow<SnapshotListUiState> = combine(
-        repository.observeAll(),
-        proGate.proStatus,
-    ) { snapshots, proStatus ->
-        SnapshotListUiState(snapshots, proStatus)
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        SnapshotListUiState(),
-    )
+    val uiState: StateFlow<SnapshotListUiState> = repository.observeAll()
+        .map { snapshots -> SnapshotListUiState(snapshots) }
+        .stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            SnapshotListUiState(),
+        )
 
     fun create(title: String, consoleName: String, channelCount: Int, onCreated: (Long) -> Unit) {
         viewModelScope.launch {
@@ -167,19 +157,15 @@ class SnapshotDetailViewModel @Inject constructor(
 
 data class InvoiceListUiState(
     val invoices: List<Invoice> = emptyList(),
-    val proStatus: ProStatus = ProStatus.Free,
 )
 
 @HiltViewModel
 class InvoiceListViewModel @Inject constructor(
     private val repository: InvoiceRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
-    val uiState: StateFlow<InvoiceListUiState> = combine(
-        repository.observeAll(),
-        proGate.proStatus,
-    ) { invoices, proStatus -> InvoiceListUiState(invoices, proStatus) }
+    val uiState: StateFlow<InvoiceListUiState> = repository.observeAll()
+        .map { invoices -> InvoiceListUiState(invoices) }
         .stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -288,7 +274,6 @@ internal fun InvoiceLineItem.toCalcLine() = InvoiceLine(
 
 data class WorkLogUiState(
     val entries: List<WorkLogEntry> = emptyList(),
-    val proStatus: ProStatus = ProStatus.Free,
 ) {
     val total: WorkSummary get() = WorkLogCalculator.total(entries.map { it.toCalcEntry() })
 
@@ -310,13 +295,10 @@ internal fun WorkLogEntry.toCalcEntry() = WorkEntry(
 @HiltViewModel
 class WorkLogViewModel @Inject constructor(
     private val repository: WorkLogRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
-    val uiState: StateFlow<WorkLogUiState> = combine(
-        repository.observeAll(),
-        proGate.proStatus,
-    ) { entries, proStatus -> WorkLogUiState(entries, proStatus) }
+    val uiState: StateFlow<WorkLogUiState> = repository.observeAll()
+        .map { entries -> WorkLogUiState(entries) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), WorkLogUiState())
 
     fun save(entry: WorkLogEntry) {
@@ -335,24 +317,16 @@ data class BackupUiState(
     val message: String? = null,
     val restoreSucceeded: Boolean = false,
     val excluded: List<String> = emptyList(),
-    val proStatus: ProStatus = ProStatus.Free,
 )
 
 @HiltViewModel
 class BackupViewModel @Inject constructor(
     private val repository: BackupRepository,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(BackupUiState(excluded = repository.excluded))
     val uiState: StateFlow<BackupUiState> = _uiState.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status -> _uiState.update { it.copy(proStatus = status) } }
-        }
-    }
 
     fun suggestedFileName(): String = repository.suggestedFileName()
 

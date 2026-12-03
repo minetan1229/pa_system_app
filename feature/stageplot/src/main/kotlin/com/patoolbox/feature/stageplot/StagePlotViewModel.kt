@@ -3,11 +3,9 @@ package com.patoolbox.feature.stageplot
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.StagePlotRepository
 import com.patoolbox.core.data.di.IoDispatcher
 import com.patoolbox.core.export.StagePlotPdfWriter
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.StageItem
 import com.patoolbox.core.model.StagePlot
 import com.patoolbox.core.model.StageSymbol
@@ -27,7 +25,6 @@ import javax.inject.Inject
 data class StagePlotUiState(
     val plot: StagePlot? = null,
     val selectedItemId: Long? = null,
-    val proStatus: ProStatus = ProStatus.Free,
 ) {
     val selectedItem: StageItem?
         get() = plot?.items?.firstOrNull { it.id == selectedItemId }
@@ -46,35 +43,25 @@ class StagePlotViewModel @Inject constructor(
     private val pdfWriter: StagePlotPdfWriter,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     savedStateHandle: SavedStateHandle,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val plotId: Long = savedStateHandle.get<Long>(KEY_PLOT_ID) ?: 0L
     private val selection = MutableStateFlow<Long?>(null)
-    private val pro = MutableStateFlow(ProStatus.Free)
 
     val uiState: StateFlow<StagePlotUiState> = combine(
         repository.observeWithItems(plotId),
         selection,
-        pro,
-    ) { plot, selected, proStatus ->
+    ) { plot, selected ->
         StagePlotUiState(
             plot = plot,
             // 消された記号を選択したままにしない
             selectedItemId = selected?.takeIf { id -> plot?.items?.any { it.id == id } == true },
-            proStatus = proStatus,
         )
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         initialValue = StagePlotUiState(),
     )
-
-    init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status -> pro.update { status } }
-        }
-    }
 
     fun select(itemId: Long?) {
         selection.update { itemId }

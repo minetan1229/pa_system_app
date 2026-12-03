@@ -67,7 +67,6 @@ fun BackupScreen(
         tool = ToolId.CLOUD_BACKUP,
         title = stringResource(R.string.backup_title),
         onBack = onBack,
-        proStatus = uiState.proStatus,
         modifier = modifier,
     ) { contentModifier ->
         Column(

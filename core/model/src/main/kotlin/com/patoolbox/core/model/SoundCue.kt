@@ -36,7 +36,5 @@ data class SoundCue(
         /** パッドに割り当てられる色の数。[colorIndex] はこれで割った余りで使う */
         const val COLOR_COUNT = 6
 
-        /** 無料版で持てるパッドの数 */
-        const val FREE_LIMIT = 4
     }
 }

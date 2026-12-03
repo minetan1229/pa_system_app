@@ -29,10 +29,6 @@ class FakeUserPreferencesRepository(
         state.value = state.value.copy(keepScreenOnWhileMeasuring = enabled)
     }
 
-    override suspend fun setDebugProOverride(enabled: Boolean) {
-        state.value = state.value.copy(debugProOverride = enabled)
-    }
-
     override suspend fun toggleFavorite(tool: ToolId) {
         val favorites = state.value.favoriteToolIds
         state.value = state.value.copy(

@@ -2,10 +2,8 @@ package com.patoolbox.feature.wireless
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.calc.Intermodulation
 import com.patoolbox.core.data.di.DefaultDispatcher
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -29,7 +27,6 @@ data class WirelessUiState(
     /** 生成で足りなかった本数。0 なら要求どおり取れた */
     val planShortfall: Int? = null,
     val isPlanning: Boolean = false,
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
 ) {
     val orders: Set<Intermodulation.Order>
@@ -51,19 +48,10 @@ data class WirelessUiState(
 @HiltViewModel
 class WirelessViewModel @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(WirelessUiState())
     val uiState: StateFlow<WirelessUiState> = _uiState.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                _uiState.update { it.copy(proStatus = status) }
-            }
-        }
-    }
 
     /** @param text "470.425" のような MHz 表記 */
     fun addFrequency(text: String) {

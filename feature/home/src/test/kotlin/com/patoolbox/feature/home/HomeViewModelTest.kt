@@ -8,12 +8,10 @@ import com.patoolbox.core.model.CalibrationProfile
 import com.patoolbox.core.model.ConsoleType
 import com.patoolbox.core.model.ExperienceLevel
 import com.patoolbox.core.model.FieldProfile
-import com.patoolbox.core.model.ProSource
 import com.patoolbox.core.model.ToolId
 import com.patoolbox.core.model.UserPreferences
 import com.patoolbox.core.testing.FakeCalibrationRepository
 import com.patoolbox.core.testing.FakePlannedShowRepository
-import com.patoolbox.core.testing.FakeProGate
 import com.patoolbox.core.testing.FakeUserPreferencesRepository
 import com.patoolbox.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,7 +28,6 @@ class HomeViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule()
 
-    private val proGate = FakeProGate()
     private val calibrationRepository = FakeCalibrationRepository()
     private val plannedShowRepository = FakePlannedShowRepository()
 
@@ -45,19 +42,18 @@ class HomeViewModelTest {
     }
 
     @Test
-    fun `初期状態は検索なし Free お気に入りなし`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
+    fun `初期状態は検索なし お気に入りなし`() = runTest {
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         val state = viewModel.uiState.value
         assertThat(state.query).isEmpty()
-        assertThat(state.proStatus.isPro).isFalse()
         assertThat(state.favoriteTools).isEmpty()
     }
 
     @Test
     fun `検索文字列が状態に反映される`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         viewModel.onQueryChange("SPL")
@@ -67,7 +63,7 @@ class HomeViewModelTest {
 
     @Test
     fun `お気に入りの追加と解除ができる`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         viewModel.onToggleFavorite(ToolId.SPL_METER)
@@ -84,7 +80,7 @@ class HomeViewModelTest {
                 favoriteToolIds = setOf(ToolId.GLOSSARY.name, ToolId.SPL_METER.name),
             ),
         )
-        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         assertThat(viewModel.uiState.value.favoriteTools)
@@ -97,7 +93,7 @@ class HomeViewModelTest {
         val repository = FakeUserPreferencesRepository(
             UserPreferences.Default.copy(favoriteToolIds = setOf("REMOVED_TOOL")),
         )
-        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         assertThat(viewModel.uiState.value.favoriteTools).isEmpty()
@@ -105,7 +101,7 @@ class HomeViewModelTest {
 
     @Test
     fun `校正値が無ければ未校正`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         val calibration = viewModel.uiState.value.calibration
@@ -133,7 +129,7 @@ class HomeViewModelTest {
                 ),
             ),
         )
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), repository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), repository, plannedShowRepository)
         subscribe(viewModel)
 
         val calibration = viewModel.uiState.value.calibration
@@ -146,7 +142,7 @@ class HomeViewModelTest {
         val repository = FakeCalibrationRepository(
             listOf(CalibrationProfile.uncalibrated("builtin", AudioInputType.BUILTIN_MIC)),
         )
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), repository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), repository, plannedShowRepository)
         subscribe(viewModel)
 
         assertThat(viewModel.uiState.value.calibration.isCalibrated).isFalse()
@@ -154,7 +150,7 @@ class HomeViewModelTest {
 
     @Test
     fun `既定は中級者`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         assertThat(viewModel.uiState.value.level).isEqualTo(ExperienceLevel.INTERMEDIATE)
@@ -163,7 +159,7 @@ class HomeViewModelTest {
     @Test
     fun `慣れの度合いを変えると保存されて状態にも出る`() = runTest {
         val repository = FakeUserPreferencesRepository()
-        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         viewModel.onLevelChange(ExperienceLevel.BEGINNER)
@@ -179,23 +175,10 @@ class HomeViewModelTest {
                 profile = FieldProfile(console = ConsoleType.ANALOG),
             ),
         )
-        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository, proGate)
+        val viewModel = HomeViewModel(repository, calibrationRepository, plannedShowRepository)
         subscribe(viewModel)
 
         assertThat(viewModel.uiState.value.profile.console).isEqualTo(ConsoleType.ANALOG)
     }
 
-    @Test
-    fun `ProGate の状態が UI に伝わる`() = runTest {
-        val viewModel = HomeViewModel(FakeUserPreferencesRepository(), calibrationRepository, plannedShowRepository, proGate)
-        subscribe(viewModel)
-
-        assertThat(viewModel.uiState.value.proStatus.isPro).isFalse()
-
-        proGate.setPro(true, ProSource.LIFETIME)
-
-        val state = viewModel.uiState.value
-        assertThat(state.proStatus.isPro).isTrue()
-        assertThat(state.proStatus.source).isEqualTo(ProSource.LIFETIME)
-    }
 }

@@ -14,7 +14,6 @@
 
     <string name="rta_total">合計 %1$s dB</string>
     <string name="rta_waiting">測定開始を押してください</string>
-    <string name="rta_pro_required">1/6・1/12オクターブは Pro で使えます</string>
 
     <!-- モード切替タブ -->
     <string name="rta_tab_band">RTA</string>
@@ -29,7 +28,6 @@
     <string name="feedback_action">その帯域を Q 狭め（1/3オクターブ以内）で 3〜6dB 切る</string>
     <string name="feedback_note_title">EQ で追いかける前に</string>
     <string name="feedback_note">切りすぎると音が痩せます。3〜4箇所までにとどめ、まず配置とゲインを見直してください</string>
-    <string name="feedback_pro">この機能は Pro で使えます</string>
 
     <!-- 大表示 -->
     <string name="feedback_worst_caption">累計 %1$s / %2$d 回 / 最長 %3$s</string>

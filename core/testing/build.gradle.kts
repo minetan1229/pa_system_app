@@ -9,7 +9,6 @@ android {
 dependencies {
     api(project(":core:model"))
     api(project(":core:data"))
-    api(project(":core:billing"))
 
     api(libs.junit4)
     api(libs.truth)

@@ -5,7 +5,6 @@ import com.patoolbox.core.model.ConsoleType
 import com.patoolbox.core.model.ExperienceLevel
 import com.patoolbox.core.model.FieldProfile
 import com.patoolbox.core.model.PlannedShow
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.ToolId
 
 /**
@@ -17,7 +16,6 @@ import com.patoolbox.core.model.ToolId
  */
 data class HomeUiState(
     val query: String = "",
-    val proStatus: ProStatus = ProStatus.Free,
     val favoriteTools: List<ToolId> = emptyList(),
     val calibration: CalibrationSummary = CalibrationSummary(),
     val profile: FieldProfile = FieldProfile.Default,
@@ -69,11 +67,8 @@ data class CalibrationSummary(
  * 初心者向けの案内文（[R.string.home_beginner_guide_body]）から導線を張るのと、
  * CALC 分類からはいつでも開ける。
  *
- * 初心者・中級者の4つは Pro 無しで開けるものだけにしてある
- * （何も分からない段階で、開いた先が「買え」になる導線を最初の画面に置かない）。
- * 上級者だけは Pro 専用の道具を入れている——その段の人が最初に開くのは
- * ハウリング検出とディレイ実測で、無料の道具に差し替えると
- * 「自分向けではない画面」になるため。★で自分の4つに変えられる前提でもある。
+ * 熟練度に応じて最初に開く頻度が高い4つを並べている。
+ * よく使うツールはお気に入り（★）で自由に入れ替えられる。
  *
  * 卓の種類は4枠目だけを差し替える。上級者では差し替えないのは、
  * その段の人は★で自分の4つを決めているため——勝手に入れ替わる方が邪魔になる。

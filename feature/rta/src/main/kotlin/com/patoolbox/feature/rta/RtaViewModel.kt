@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioInputDevice
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.CalibrationRepository
 import com.patoolbox.core.dsp.BandAnalyzer
 import com.patoolbox.core.dsp.BandResolution
@@ -23,7 +22,6 @@ import com.patoolbox.core.dsp.energySumDb
 import com.patoolbox.core.dsp.powerToDb
 import com.patoolbox.core.model.AudioInputType
 import com.patoolbox.core.model.CalibrationProfile
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -102,7 +100,6 @@ data class RtaUiState(
     val feedbackSort: FeedbackTracker.Sort = FeedbackTracker.Sort.TOTAL_TIME,
     val sensitivity: FeedbackSensitivity = FeedbackSensitivity.NORMAL,
 
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
 ) {
     /** いま鳴っているもの。図の印と大表示に使う */
@@ -148,7 +145,6 @@ data class RtaUiState(
 class RtaViewModel @Inject constructor(
     private val captureEngine: AudioCaptureEngine,
     private val calibrationRepository: CalibrationRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RtaUiState())
@@ -179,11 +175,6 @@ class RtaViewModel @Inject constructor(
     private var feedbackFrameCounter = 0L
 
     init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                _uiState.update { it.copy(proStatus = status) }
-            }
-        }
         // 測定前でも軸だけは描いておく。何をする画面か図で分かる方がよい
         _uiState.update { it.copy(feedbackFrequencies = feedbackPipeline.frequencies) }
     }
@@ -203,7 +194,6 @@ class RtaViewModel @Inject constructor(
     fun start() {
         val state = _uiState.value
         if (state.isMeasuring) return
-        if (state.mode == RtaMode.FEEDBACK && !state.proStatus.isPro) return
         if (!captureEngine.hasPermission()) {
             _uiState.update { it.copy(error = "マイクの許可がありません") }
             return
@@ -265,7 +255,6 @@ class RtaViewModel @Inject constructor(
     // --- RTA 側の設定 ---
 
     fun setResolution(resolution: BandResolution) {
-        if (resolution.requiresPro && !_uiState.value.proStatus.isPro) return
         if (_uiState.value.resolution == resolution) return
 
         val wasMeasuring = _uiState.value.isMeasuring

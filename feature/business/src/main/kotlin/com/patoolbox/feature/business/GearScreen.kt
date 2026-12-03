@@ -57,7 +57,6 @@ fun GearScreen(
         tool = ToolId.GEAR_INVENTORY,
         title = stringResource(R.string.gear_title),
         onBack = onBack,
-        proStatus = uiState.proStatus,
         modifier = modifier,
         floatingActionButton = {
             ExtendedFloatingActionButton(

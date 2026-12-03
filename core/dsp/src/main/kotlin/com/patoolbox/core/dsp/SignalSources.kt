@@ -234,7 +234,7 @@ class PinkNoiseSource(
 
 /**
  * 対数（指数）スイープ。Farina 法。
- * Phase 4 のインパルス応答測定でそのまま使えるよう、位相が解析的に決まる形にしている。
+ * インパルス応答測定でそのまま使えるよう、位相が解析的に決まる形にしている。
  */
 class LogSweepSource(
     override val sampleRate: Int,

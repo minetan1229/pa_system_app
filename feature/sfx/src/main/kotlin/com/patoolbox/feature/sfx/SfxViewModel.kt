@@ -4,10 +4,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.SoundCuePlayer
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.SoundCueRepository
 import com.patoolbox.core.data.UserPreferencesRepository
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.SoundCue
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,13 +24,8 @@ data class SfxUiState(
     val importing: Boolean = false,
     /** 編集中のパッド。null なら編集シートを出さない */
     val editing: SoundCue? = null,
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
 ) {
-    /** 無料版でこれ以上増やせるか。Pro なら無制限 */
-    val canAddMore: Boolean
-        get() = proStatus.isPro || cues.size < SoundCue.FREE_LIMIT
-
     val isAnyPlaying: Boolean get() = playingIds.isNotEmpty()
 }
 
@@ -48,7 +41,6 @@ class SfxViewModel @Inject constructor(
     private val repository: SoundCueRepository,
     private val player: SoundCuePlayer,
     preferencesRepository: UserPreferencesRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val local = MutableStateFlow(SfxUiState())
@@ -56,9 +48,8 @@ class SfxViewModel @Inject constructor(
     val uiState: StateFlow<SfxUiState> = combine(
         local,
         repository.observeAll(),
-        proGate.proStatus,
-    ) { state, cues, proStatus ->
-        state.copy(cues = cues, proStatus = proStatus)
+    ) { state, cues ->
+        state.copy(cues = cues)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -82,11 +73,6 @@ class SfxViewModel @Inject constructor(
     }
 
     fun import(uri: Uri) {
-        if (!uiState.value.canAddMore) {
-            local.update { it.copy(error = "無料版で持てるパッドは${SoundCue.FREE_LIMIT}枚までです") }
-            return
-        }
-
         local.update { it.copy(importing = true, error = null) }
         viewModelScope.launch {
             val imported = repository.import(uri)

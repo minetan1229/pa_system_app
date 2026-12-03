@@ -242,7 +242,7 @@ internal fun HomeScreen(
                             // 段の札のすぐ下に置く。「初心者にすると札が増える」ことと
                             // 「札は増えるが開けなくなるものは無い」ことを続けて読ませたい
                             if (uiState.level != ExperienceLevel.ADVANCED) {
-                                OpenAccessNotice(proUnlocked = uiState.proStatus.isPro)
+                                OpenAccessNotice()
                             }
                         }
                     }
@@ -274,9 +274,7 @@ internal fun HomeScreen(
 /**
  * 検索していないときに出す中身。
  *
- * 並びはどの段でも同じにしてある。以前は初心者に「分類から掘る入口」だけを見せ、
- * 上級者にだけ全部を並べていたが、**同じアプリなのに人によって置き場所が違う**のは
- * 結局どちらの段にとっても覚えにくい。いま置いているのは上から
+ * 並びはどの段でも共通にしている。画面構成は上から次の順で配置する:
  *
  * 1. おすすめ（★を付けていればその道具）——最初の1タップをここで終わらせる
  * 2. はじめに（マイク校正）と、本番前に開く近道
@@ -399,7 +397,6 @@ private fun LazyGridScope.landingSections(
             ) {
                 Text(stringResource(R.string.home_all_tools, ToolId.entries.size))
             }
-            ProStatusLine(uiState)
         }
     }
 }
@@ -742,8 +739,8 @@ private fun Hero(modifier: Modifier = Modifier) {
  * マイク校正の状態。
  *
  * 未校正でも使えるアプリなので、赤い警告にはしない。
- * ただし「絶対値は目安のまま」であることは毎回目に入る場所に置く——
- * 有料で売る以上、どの状態で測っているかを隠さないのが前提になっている。
+ * ただし「絶対値は目安のまま」であることは毎回目に入る場所に置き、
+ * どの状態で測っているかを常に明示する。
  *
  * @param compact 絵と説明を落として見出しと操作だけにする。上級者の表示で使う
  */
@@ -943,29 +940,6 @@ private fun ToolCategory.bodyRes(): Int = when (this) {
     ToolCategory.BUSINESS -> R.string.home_category_business_body
 }
 
-/**
- * Pro の状態。
- *
- * ピルに統一しているのは、状態を示す札が画面ごとに違う形をしていると
- * 「これは状態なのか操作なのか」が読み取れなくなるため。
- */
-@Composable
-private fun ProStatusLine(
-    uiState: HomeUiState,
-    modifier: Modifier = Modifier,
-) {
-    val text = if (uiState.proStatus.isPro) {
-        stringResource(R.string.home_pro_active, uiState.proStatus.source.label())
-    } else {
-        stringResource(R.string.home_pro_inactive)
-    }
-
-    PaPill(
-        text = text,
-        tone = if (uiState.proStatus.isPro) PaTone.BRAND else PaTone.NEUTRAL,
-        modifier = modifier,
-    )
-}
 
 /** 今日の進行表の「いま」を数え直す間隔。分単位で足りるので粗くていい */
 private const val NOW_TICK_MS = 30_000L

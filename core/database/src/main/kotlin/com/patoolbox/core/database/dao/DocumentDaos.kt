@@ -29,7 +29,7 @@ interface PatchSheetDao {
     @Query("SELECT * FROM patch_rows WHERE patchSheetId = :sheetId ORDER BY channel")
     fun observeRows(sheetId: Long): Flow<List<PatchRowEntity>>
 
-    /** 無料版の保存件数制限の判定に使う。 */
+    /** 保存済みのパッチ表件数を返す。 */
     @Query("SELECT COUNT(*) FROM patch_sheets")
     suspend fun count(): Int
 
@@ -85,7 +85,7 @@ interface StagePlotDao {
     @Query("SELECT * FROM stage_items WHERE stagePlotId = :plotId ORDER BY id")
     fun observeItems(plotId: Long): Flow<List<StageItemEntity>>
 
-    /** 無料版の保存件数制限の判定に使う。 */
+    /** 保存済みの案件件数を返す。 */
     @Query("SELECT COUNT(*) FROM stage_plots")
     suspend fun count(): Int
 

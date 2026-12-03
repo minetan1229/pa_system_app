@@ -7,7 +7,6 @@ import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioInputDevice
 import com.patoolbox.core.audio.SoundCuePlayer
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.CalibrationRepository
 import com.patoolbox.core.data.JobRepository
 import com.patoolbox.core.data.PlannedShowRepository
@@ -26,7 +25,6 @@ import com.patoolbox.core.dsp.rms
 import com.patoolbox.core.model.AudioInputType
 import com.patoolbox.core.model.CalibrationProfile
 import com.patoolbox.core.model.PlannedShow
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.ScheduleTimeline
 import com.patoolbox.core.model.ShowModeSettings
 import com.patoolbox.core.model.SoundCue
@@ -94,7 +92,6 @@ data class ShowRunnerUiState(
     val pads: List<SoundCue> = emptyList(),
     val playingIds: Set<Long> = emptySet(),
     val importing: Boolean = false,
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
 
     // --- 本番モード ---
@@ -146,10 +143,6 @@ data class ShowRunnerUiState(
     /** その項目の予定開始時刻。押した時点で「何分前に始まっていたか」を数えるのに使う */
     val suggestedStartEpochMs: Long? = null,
 ) {
-    /** 無料版でこれ以上パッドを増やせるか。SE パッド画面と同じ上限を共有する */
-    val canAddMorePads: Boolean
-        get() = proStatus.isPro || pads.size < SoundCue.FREE_LIMIT
-
     val activeItem: ScheduleItem? get() = schedule.firstOrNull { it.id == activeItemId }
 
     /** 残り時間（ミリ秒）。マイナスは押し。延長ぶんを含む */
@@ -273,7 +266,6 @@ class ShowRunnerViewModel @Inject constructor(
     private val jobRepository: JobRepository,
     private val scheduleRepository: ScheduleRepository,
     private val plannedShowRepository: PlannedShowRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val local = MutableStateFlow(ShowRunnerUiState())
@@ -281,9 +273,8 @@ class ShowRunnerViewModel @Inject constructor(
     val uiState: StateFlow<ShowRunnerUiState> = combine(
         local,
         soundCueRepository.observeAll(),
-        proGate.proStatus,
-    ) { state, pads, proStatus ->
-        state.copy(pads = pads, proStatus = proStatus)
+    ) { state, pads ->
+        state.copy(pads = pads)
     }.stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
@@ -662,12 +653,6 @@ class ShowRunnerViewModel @Inject constructor(
     // --- SE パッド・同期音源 ---
 
     fun import(uri: Uri) {
-        if (!uiState.value.canAddMorePads) {
-            local.update {
-                it.copy(error = "無料版で持てるパッドは${SoundCue.FREE_LIMIT}枚までです")
-            }
-            return
-        }
         local.update { it.copy(importing = true, error = null) }
         viewModelScope.launch {
             val cue = soundCueRepository.import(uri)

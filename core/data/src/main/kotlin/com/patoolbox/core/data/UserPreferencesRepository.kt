@@ -21,9 +21,6 @@ interface UserPreferencesRepository {
 
     suspend fun setKeepScreenOnWhileMeasuring(enabled: Boolean)
 
-    /** デバッグビルド専用。リリースでは [com.patoolbox.core.billing] 側で無視される。 */
-    suspend fun setDebugProOverride(enabled: Boolean)
-
     suspend fun toggleFavorite(tool: ToolId)
 
     /** 本番モードで何を止めるか。 */

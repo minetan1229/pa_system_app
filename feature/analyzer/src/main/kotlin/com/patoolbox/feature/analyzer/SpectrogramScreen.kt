@@ -54,11 +54,6 @@ fun SpectrogramScreen(
         modifier = modifier,
         title = stringResource(R.string.spectrogram_title),
     ) { innerPadding ->
-        if (!uiState.proStatus.isPro) {
-            AnalyzerProNotice(modifier = Modifier.padding(innerPadding))
-            return@PaToolScaffold
-        }
-
         MicPermissionGate(modifier = Modifier.padding(innerPadding)) {
             KeepScreenOn(enabled = uiState.isMeasuring)
 

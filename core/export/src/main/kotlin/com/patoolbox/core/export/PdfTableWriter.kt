@@ -13,7 +13,7 @@ import javax.inject.Singleton
  * 表を A4 の PDF に書き出す。
  *
  * Android 標準の [PdfDocument] だけで完結させている。日本語は端末のシステムフォントで
- * 描画されるので、フォントを同梱する必要がない（＝商用配布でのフォントライセンス確認が不要）。
+ * 描画されるので、外部フォントを同梱する必要がない。
  */
 @Singleton
 class PdfTableWriter @Inject constructor() {

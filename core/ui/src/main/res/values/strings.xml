@@ -10,24 +10,17 @@
     <string name="category_document">現場ドキュメント</string>
     <string name="category_business">見積・稼働管理</string>
 
-    <!-- 課金バッジ -->
-    <string name="badge_pro">PRO</string>
-    <string name="badge_free_limited">無料（制限あり）</string>
-    <string name="badge_free">無料</string>
-
-    <!-- 難しさの目印。ロックではない（OpenAccessNotice で毎回そう言っている） -->
+    <!-- 難しさの目印（操作制限ではない） -->
     <string name="badge_level_intermediate">中級</string>
     <string name="badge_level_advanced">上級</string>
     <string name="open_access_title">札は目印です。ロックではありません</string>
-    <string name="open_access_body_level">カードの札（中級・上級・PRO）は、難しさと課金区分の目印です。押せなくなる札はありません。</string>
-    <string name="open_access_body_pro">いまは先行版なので、PRO の札が付いた道具もそのまま開けます。</string>
+    <string name="open_access_body_level">カードの札（中級・上級）は、前提知識の目印です。すべてのツールを制限なく開けます。</string>
     <string name="search_empty_image">空の紙と虫めがねの挿絵</string>
     <string name="open_access_image">つるの外れた、開いた錠前の挿絵</string>
 
     <!-- 準備中 -->
     <string name="coming_soon">準備中</string>
-    <string name="coming_soon_phase">Phase %1$d で実装予定</string>
-    <string name="placeholder_note">この画面はまだ実装されていません。プランの Phase %1$d で追加されます。</string>
+    <string name="placeholder_note">この画面は準備中です。</string>
     <string name="back">戻る</string>
 
     <!-- お気に入り -->
@@ -72,7 +65,7 @@
     <string name="tool_spl_logger_title">SPLロガー</string>
     <string name="tool_spl_logger_desc">時系列で記録してCSV/PDF出力。規制値アラートと曲マーカー</string>
     <string name="tool_rta_title">RTA</string>
-    <string name="tool_rta_desc">1/1・1/3オクターブ（Proで1/6・1/12）、ピークホールド</string>
+    <string name="tool_rta_desc">1/1・1/3・1/6・1/12オクターブ、ピークホールド</string>
     <string name="tool_fft_title">スペクトラムアナライザ</string>
     <string name="tool_fft_desc">高分解能スペクトラム、窓関数選択、ハーモニクスカーソル</string>
     <string name="tool_spectrogram_title">スペクトログラム</string>

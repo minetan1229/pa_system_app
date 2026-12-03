@@ -16,7 +16,7 @@ interface SoundCueDao {
     @Query("SELECT * FROM sound_cues ORDER BY position ASC, id ASC")
     suspend fun all(): List<SoundCueEntity>
 
-    /** 無料版のパッド数制限の判定に使う。 */
+    /** 登録済みの SE パッド件数を返す。 */
     @Query("SELECT COUNT(*) FROM sound_cues")
     suspend fun count(): Int
 

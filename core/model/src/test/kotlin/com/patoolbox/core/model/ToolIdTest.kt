@@ -15,12 +15,8 @@ class ToolIdTest {
     }
 
     @Test
-    fun `無料21 Pro18 の線引きを保つ`() {
-        val free = ToolId.entries.count { it.access != ToolAccess.PRO }
-        val pro = ToolId.entries.count { it.access == ToolAccess.PRO }
-
-        assertThat(free).isEqualTo(21)
-        assertThat(pro).isEqualTo(18)
+    fun `全ツールが実装済みである`() {
+        assertThat(ToolId.entries.all { it.implemented }).isTrue()
     }
 
     @Test
@@ -43,13 +39,6 @@ class ToolIdTest {
     fun `全カテゴリにツールがある`() {
         ToolCategory.entries.forEach { category ->
             assertThat(ToolId.entries.any { it.category == category }).isTrue()
-        }
-    }
-
-    @Test
-    fun `phase は1から6の範囲`() {
-        ToolId.entries.forEach { tool ->
-            assertThat(tool.phase).isIn(1..6)
         }
     }
 

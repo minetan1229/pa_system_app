@@ -5,14 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioPlaybackEngine
 import com.patoolbox.core.audio.WavFileSource
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.RecordingRepository
 import com.patoolbox.core.data.di.IoDispatcher
 import com.patoolbox.core.dsp.amplitudeToDb
 import com.patoolbox.core.dsp.peakAmplitude
 import com.patoolbox.core.dsp.rms
 import com.patoolbox.core.export.WavFileWriter
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.Recording
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -36,7 +34,6 @@ data class RecorderUiState(
     val clipped: Boolean = false,
     val recordings: List<Recording> = emptyList(),
     val playingId: Long? = null,
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
 ) {
     companion object {
@@ -59,16 +56,9 @@ class RecorderViewModel @Inject constructor(
     private val playbackEngine: AudioPlaybackEngine,
     private val repository: RecordingRepository,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    private val proGate: ProGate,
 ) : ViewModel() {
 
-    /**
-     * 画面に出す状態の本体。
-     *
-     * Pro の状態も必ずここに書き戻す。[uiState] を作るときの combine で
-     * 混ぜるだけにすると、画面には Pro と出るのに [startRecording] が見る
-     * `local.value.proStatus` は Free のままで、録音ボタンが無反応になる。
-     */
+    /** 画面に出す状態の本体。 */
     private val local = MutableStateFlow(RecorderUiState())
 
     val uiState: StateFlow<RecorderUiState> = combine(
@@ -88,11 +78,6 @@ class RecorderViewModel @Inject constructor(
     private var blocksSincePublish = 0
 
     init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                local.update { it.copy(proStatus = status) }
-            }
-        }
         // 前回の録音が中断していると、行の無いファイルが残る
         viewModelScope.launch { withContext(ioDispatcher) { repository.pruneOrphans() } }
     }
@@ -104,12 +89,6 @@ class RecorderViewModel @Inject constructor(
     fun startRecording() {
         val state = local.value
         if (state.isRecording) return
-        // 黙って return しない。押しても何も起きない録音ボタンは、
-        // 利用者からは「壊れている」と区別がつかない
-        if (!state.proStatus.isPro) {
-            local.update { it.copy(error = "録音は Pro の機能です") }
-            return
-        }
         if (!captureEngine.hasPermission()) {
             local.update { it.copy(error = "マイクの許可がありません") }
             return

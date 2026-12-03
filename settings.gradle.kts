@@ -44,10 +44,9 @@ include(":core:ui")
 include(":core:data")
 include(":core:database")
 include(":core:export")
-include(":core:billing")
 include(":core:testing")
 
-// feature: 画面単位。Phase が進むごとに増える
+// feature: 画面単位のモジュール群
 include(":feature:home")
 include(":feature:settings")
 include(":feature:spl")
@@ -68,8 +67,7 @@ include(":feature:stageplot")
 include(":feature:wireless")
 // 録音。WAV の読み書きは core:export、再生は既存の AudioPlaybackEngine を使う
 include(":feature:recorder")
-// Phase 6 の運営ツール群（機材台帳・スナップショット・見積/請求・稼働記録・バックアップ）。
-// どれも「一覧して足して消す」形で独自性が薄いため、1モジュールにまとめている
+// 運営ツール群（機材台帳・スナップショット・見積/請求・稼働記録・バックアップ）
 include(":feature:business")
 include(":feature:patch")
 include(":feature:showtimer")

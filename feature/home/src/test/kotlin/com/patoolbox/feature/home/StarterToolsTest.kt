@@ -4,7 +4,6 @@ import com.google.common.truth.Truth.assertThat
 import com.patoolbox.core.model.ConsoleType
 import com.patoolbox.core.model.ExperienceLevel
 import com.patoolbox.core.model.FieldProfile
-import com.patoolbox.core.model.ToolAccess
 import com.patoolbox.core.model.ToolId
 import org.junit.Test
 
@@ -17,23 +16,6 @@ class StarterToolsTest {
                 val tools = starterTools(FieldProfile(level = level, console = console))
                 assertThat(tools).hasSize(4)
                 assertThat(tools).containsNoDuplicates()
-            }
-        }
-    }
-
-    /**
-     * 最初の画面から「Pro を買え」に着地させない、という決めごとの番人。
-     * ここが破れると、初めて開いた人が4回続けて課金の壁に当たる。
-     *
-     * 上級者は対象外。その段の人が最初に開くのは Pro の測定道具なので、
-     * 無料の道具に差し替えると「自分向けではない画面」になる。
-     */
-    @Test
-    fun `初心者と中級者の4つに Pro 専用は入れない`() {
-        listOf(ExperienceLevel.BEGINNER, ExperienceLevel.INTERMEDIATE).forEach { level ->
-            ConsoleType.entries.forEach { console ->
-                val tools = starterTools(FieldProfile(level = level, console = console))
-                assertThat(tools.map { it.access }).doesNotContain(ToolAccess.PRO)
             }
         }
     }

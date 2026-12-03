@@ -92,12 +92,10 @@ fun StagePlotEditorScreen(
             TextButton(onClick = { showDetails = true }) {
                 Text(stringResource(R.string.stageplot_details))
             }
-            if (uiState.proStatus.isPro) {
-                TextButton(
-                    onClick = { createPdfLauncher.launch(viewModel.suggestedFileName()) },
-                ) {
-                    Text(stringResource(R.string.stageplot_export))
-                }
+            TextButton(
+                onClick = { createPdfLauncher.launch(viewModel.suggestedFileName()) },
+            ) {
+                Text(stringResource(R.string.stageplot_export))
             }
         },
     ) { innerPadding ->

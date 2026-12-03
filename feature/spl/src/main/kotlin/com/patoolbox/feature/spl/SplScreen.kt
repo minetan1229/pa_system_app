@@ -271,7 +271,6 @@ internal fun SplScreen(
                     }
                 }
 
-                // 記録は Pro。押せない理由が分かるよう、隠さず無効で出す
                 Button(
                     onClick = onToggleLogging,
                     enabled = uiState.canLog || uiState.isLogging,
@@ -279,11 +278,7 @@ internal fun SplScreen(
                 ) {
                     Text(
                         stringResource(
-                            when {
-                                uiState.isLogging -> R.string.spl_record_stop
-                                uiState.proStatus.isPro -> R.string.spl_record_start
-                                else -> R.string.spl_record_pro
-                            },
+                            if (uiState.isLogging) R.string.spl_record_stop else R.string.spl_record_start,
                         ),
                     )
                 }

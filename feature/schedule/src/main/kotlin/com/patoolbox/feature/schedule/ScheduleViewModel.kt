@@ -3,7 +3,6 @@ package com.patoolbox.feature.schedule
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.JobRepository
 import com.patoolbox.core.data.ScheduleRepository
 import com.patoolbox.core.data.di.IoDispatcher
@@ -12,7 +11,6 @@ import com.patoolbox.core.export.PdfTableWriter
 import com.patoolbox.core.model.Job
 import com.patoolbox.core.model.ScheduleItem
 import com.patoolbox.core.model.ScheduleTimeline
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.TimelineEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
@@ -32,12 +30,10 @@ data class ScheduleUiState(
     val overrunning: List<TimelineEntry> = emptyList(),
     val anchorEpochMs: Long = 0,
     val hasAnchor: Boolean = false,
-    val proStatus: ProStatus = ProStatus.Free,
 ) {
     val totalMinutes: Int get() = ScheduleTimeline.totalMinutes(items)
 
-    /** PDF出力は Pro 専用。 */
-    val canExport: Boolean get() = proStatus.isPro && job != null && entries.isNotEmpty()
+    val canExport: Boolean get() = job != null && entries.isNotEmpty()
 }
 
 /**
@@ -53,7 +49,6 @@ class ScheduleViewModel @Inject constructor(
     private val pdfWriter: PdfTableWriter,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
     jobRepository: JobRepository,
-    proGate: ProGate,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
@@ -62,8 +57,7 @@ class ScheduleViewModel @Inject constructor(
     val uiState: StateFlow<ScheduleUiState> = combine(
         jobRepository.observeById(jobId),
         scheduleRepository.observeForJob(jobId),
-        proGate.proStatus,
-    ) { job, items, proStatus ->
+    ) { job, items ->
         val anchor = job?.loadInAtEpochMs
         val entries = ScheduleTimeline.build(
             anchorEpochMs = anchor ?: 0L,
@@ -76,7 +70,6 @@ class ScheduleViewModel @Inject constructor(
             overrunning = ScheduleTimeline.overrunningAnchors(entries),
             anchorEpochMs = anchor ?: 0L,
             hasAnchor = anchor != null,
-            proStatus = proStatus,
         )
     }.stateIn(
         scope = viewModelScope,

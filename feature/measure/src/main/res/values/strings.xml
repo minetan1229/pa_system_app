@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- 共通 -->
-    <string name="measure_pro">Pro が必要です</string>
-    <string name="measure_pro_note">スイープ測定（ディレイ実測・極性チェック・残響測定）は Pro 版の機能です。</string>
     <string name="measure_start">測定する（スイープを鳴らします）</string>
     <string name="measure_running">測定中…</string>
     <string name="measure_level_note">スピーカーからスイープ音が出ます。客入り前に行ってください。レベルは小さい方から試すこと。</string>

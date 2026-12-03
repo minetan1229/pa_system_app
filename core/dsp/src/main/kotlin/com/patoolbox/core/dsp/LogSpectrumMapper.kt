@@ -9,9 +9,6 @@ enum class OctaveSmoothing(val denominator: Int?, val label: String) {
     TWELFTH(12, "1/12"),
     SIXTH(6, "1/6"),
     THIRD(3, "1/3"),
-    ;
-
-    val requiresPro: Boolean get() = false
 }
 
 /**

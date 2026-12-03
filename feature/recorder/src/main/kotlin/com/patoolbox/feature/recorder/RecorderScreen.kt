@@ -76,19 +76,6 @@ fun RecorderScreen(
         modifier = modifier,
         title = stringResource(R.string.recorder_title),
     ) { innerPadding ->
-        if (!uiState.proStatus.isPro) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(dimens.gutter),
-            ) {
-                Text(
-                    text = stringResource(R.string.recorder_pro),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            return@PaToolScaffold
-        }
-
         MicPermissionGate(modifier = Modifier.padding(innerPadding)) {
             KeepScreenOn(enabled = uiState.isRecording)
 

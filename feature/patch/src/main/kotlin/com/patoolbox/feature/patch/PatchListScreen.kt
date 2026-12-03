@@ -72,24 +72,6 @@ fun PatchListScreen(
                 .padding(innerPadding)
                 .padding(horizontal = dimens.gutter),
         ) {
-            val limit = uiState.saveLimit
-            if (limit != null && !uiState.canCreate) {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = dimens.gutterSmall),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                    ),
-                ) {
-                    Text(
-                        text = stringResource(R.string.patch_limit_reached, limit),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                        modifier = Modifier.padding(12.dp),
-                    )
-                }
-            }
 
             if (uiState.sheets.isEmpty()) {
                 Text(
