@@ -80,19 +80,6 @@ cd pa_system_app
 ./scripts/verify.sh
 ```
 
-> リリースビルドで独自の署名鍵を使う場合は、プロジェクトルートに `keystore.properties`（`storeFile`, `storePassword`, `keyAlias`, `keyPassword`）を配置してください。未配置時はデバッグ鍵で署名されます。
-
-### GitHub Releases への自動公開
-
-`v*` 形式のタグ（例: `v1.0.0`）を push するか、GitHub Actions の **Release** ワークフローを手動実行（`Run workflow`）すると、リリース APK と `SHA256SUMS.txt` が自動ビルドされて GitHub Releases に公開されます。
-
-```bash
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-GitHub Actions 上で本番署名鍵を使う場合は、リポジトリの Secrets に `KEYSTORE_BASE64` / `KEYSTORE_PASSWORD` / `KEY_ALIAS` / `KEY_PASSWORD` を登録してください（未設定の場合はデバッグ鍵で署名されます）。
-
 ## 🎯 Features
 
 - **全39ツール完全無料**: 課金や保存件数制限を一切設けず、すべての機能を標準で開放
