@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # AGP 9 の最低要件は JDK 17。ローカルは Android Studio 同梱の JBR 21 を使うので CI も 21 に揃える
+      # AGP 9 の要件に合わせて JDK 21 を使用する
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -30,7 +30,7 @@ jobs:
       - name: Unit tests
         run: ./gradlew testDebugUnitTest --stacktrace
 
-      # 商用配布の前提: 許可リスト外のライセンスが混ざったらここで落とす
+      # MIT 公開と互換な依存ライセンスのみを許可リストで検証する
       - name: License check
         run: ./gradlew :app:licensee --stacktrace
 
