@@ -30,7 +30,6 @@ class DataStoreUserPreferencesRepository @Inject constructor(
                 ?: ThemeMode.SYSTEM,
             favoriteToolIds = prefs[Keys.FAVORITE_TOOLS].orEmpty(),
             keepScreenOnWhileMeasuring = prefs[Keys.KEEP_SCREEN_ON] ?: true,
-            debugProOverride = prefs[Keys.DEBUG_PRO_OVERRIDE] ?: false,
             showMode = ShowModeSettings(
                 silenceNotifications = prefs[Keys.SHOW_MODE_SILENCE]
                     ?: ShowModeSettings.Default.silenceNotifications,
@@ -83,10 +82,6 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         dataStore.edit { it[Keys.KEEP_SCREEN_ON] = enabled }
     }
 
-    override suspend fun setDebugProOverride(enabled: Boolean) {
-        dataStore.edit { it[Keys.DEBUG_PRO_OVERRIDE] = enabled }
-    }
-
     override suspend fun toggleFavorite(tool: ToolId) {
         dataStore.edit { prefs ->
             val current = prefs[Keys.FAVORITE_TOOLS].orEmpty()
@@ -102,7 +97,6 @@ class DataStoreUserPreferencesRepository @Inject constructor(
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val FAVORITE_TOOLS = stringSetPreferencesKey("favorite_tools")
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
-        val DEBUG_PRO_OVERRIDE = booleanPreferencesKey("debug_pro_override")
         val SHOW_MODE_SILENCE = booleanPreferencesKey("show_mode_silence_notifications")
         val SHOW_MODE_ALARMS = booleanPreferencesKey("show_mode_allow_alarms")
         val SHOW_MODE_SCREEN_ON = booleanPreferencesKey("show_mode_keep_screen_on")

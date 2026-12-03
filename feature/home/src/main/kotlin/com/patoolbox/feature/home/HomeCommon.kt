@@ -30,7 +30,6 @@ import com.patoolbox.core.designsystem.component.PaIllustration
 import com.patoolbox.core.designsystem.component.PaScene
 import com.patoolbox.core.designsystem.component.PaSectionHeader
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
-import com.patoolbox.core.model.ProSource
 import com.patoolbox.core.model.ToolId
 import com.patoolbox.core.reference.HelpTopics
 import com.patoolbox.core.ui.descriptionRes
@@ -184,11 +183,3 @@ internal fun EmptyResult(
     }
 }
 
-internal fun ProSource.label(): String = when (this) {
-    ProSource.NONE -> "未購入"
-    ProSource.SUBSCRIPTION -> "サブスク"
-    ProSource.LIFETIME -> "買い切り"
-    ProSource.OFFLINE_GRACE -> "オフライン猶予中"
-    ProSource.DEBUG_OVERRIDE -> "デバッグ強制ON"
-    ProSource.PRE_RELEASE -> "先行版（全機能開放中）"
-}

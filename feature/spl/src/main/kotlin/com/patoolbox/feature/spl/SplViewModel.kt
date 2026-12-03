@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioInputDevice
 import com.patoolbox.core.audio.AudioPlaybackEngine
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.CalibrationRepository
 import com.patoolbox.core.data.MeasurementRepository
 import com.patoolbox.core.dsp.FrequencyWeighting
@@ -16,7 +15,6 @@ import com.patoolbox.core.model.AudioInputType
 import com.patoolbox.core.model.CalibrationProfile
 import com.patoolbox.core.model.Measurement
 import com.patoolbox.core.model.MeasurementSample
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -67,14 +65,12 @@ data class SplUiState(
     ),
     val inputSourceLabel: String = "",
     val inputSourceIsMeasurementGrade: Boolean = true,
-    val proStatus: ProStatus = ProStatus.Free,
     val isLogging: Boolean = false,
     val loggedSamples: Int = 0,
     val savedMessage: String? = null,
     val error: String? = null,
 ) {
-    /** 記録は Pro 専用。測定そのものは無料で使える */
-    val canLog: Boolean get() = proStatus.isPro && isMeasuring
+    val canLog: Boolean get() = isMeasuring
 }
 
 /**
@@ -90,7 +86,6 @@ class SplViewModel @Inject constructor(
     private val playbackEngine: AudioPlaybackEngine,
     private val calibrationRepository: CalibrationRepository,
     private val measurementRepository: MeasurementRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SplUiState())
@@ -104,14 +99,6 @@ class SplViewModel @Inject constructor(
     private val loggedSamples = mutableListOf<MeasurementSample>()
     private var logStartedAtEpochMs = 0L
     private var nextSampleAtMs = 0L
-
-    init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                _uiState.update { it.copy(proStatus = status) }
-            }
-        }
-    }
 
     fun start() {
         if (_uiState.value.isMeasuring) return

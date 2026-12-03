@@ -18,8 +18,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
 import com.patoolbox.core.model.ToolId
 import com.patoolbox.core.ui.component.PaToolScaffold
@@ -36,10 +34,6 @@ enum class CalcTab(@param:StringRes val titleRes: Int, val tool: ToolId) {
     IMPEDANCE(R.string.calc_tab_impedance, ToolId.IMPEDANCE_CALC),
     POWER(R.string.calc_tab_power, ToolId.POWER_CALC),
     COVERAGE(R.string.calc_tab_coverage, ToolId.COVERAGE_CALC),
-    ;
-
-    /** 電源とカバレッジは Pro 専用。 */
-    val requiresPro: Boolean get() = this == POWER || this == COVERAGE
 }
 
 /** ToolId → 開くタブ。計算機系以外は null。 */
@@ -59,10 +53,8 @@ fun CalcScreen(
     initialTab: CalcTab,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: CalcViewModel = hiltViewModel(),
 ) {
     val dimens = LocalPaDimens.current
-    val proStatus by viewModel.proStatus.collectAsStateWithLifecycle()
     var selectedTab by rememberSaveable { mutableStateOf(initialTab) }
 
     // タブごとに別のツール扱いにする。解説と識別色がタブに追従するので、
@@ -91,18 +83,13 @@ fun CalcScreen(
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = dimens.gutter, vertical = dimens.gutterSmall),
             ) {
-                if (selectedTab.requiresPro && !proStatus.isPro) {
-                    // 隠さずに「Proで使える」と出す。何が入っているかは見えたほうがよい
-                    CalcResult(text = stringResource(R.string.calc_pro_required), emphasis = true)
-                } else {
-                    when (selectedTab) {
-                        CalcTab.DELAY -> DelayTab()
-                        CalcTab.BPM -> BpmTab()
-                        CalcTab.DB -> DbTab(minTouch = dimens.minTouch)
-                        CalcTab.IMPEDANCE -> ImpedanceTab(minTouch = dimens.minTouch)
-                        CalcTab.POWER -> PowerTab(minTouch = dimens.minTouch)
-                        CalcTab.COVERAGE -> CoverageTab()
-                    }
+                when (selectedTab) {
+                    CalcTab.DELAY -> DelayTab()
+                    CalcTab.BPM -> BpmTab()
+                    CalcTab.DB -> DbTab(minTouch = dimens.minTouch)
+                    CalcTab.IMPEDANCE -> ImpedanceTab(minTouch = dimens.minTouch)
+                    CalcTab.POWER -> PowerTab(minTouch = dimens.minTouch)
+                    CalcTab.COVERAGE -> CoverageTab()
                 }
             }
         }

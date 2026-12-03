@@ -19,20 +19,13 @@ import com.patoolbox.core.designsystem.theme.LocalPaDimens
 import com.patoolbox.core.ui.R
 
 /**
- * 「札は目印であってロックではない」ことを言う帯。
+ * 「札は目印であってロックではない」ことを示す案内帯。
  *
- * ツールカードには「上級」「中級」「PRO」の札が付く。**どれも押せなくはしていない**が、
- * 札が付いているだけで「自分にはまだ開けないもの」だと読まれてしまう。
- * 開いた錠前の絵をいちばん左に置いているのは、文章を読む前に
- * 「閉じていない」ことだけ先に伝わるようにするため。
- *
- * @param proUnlocked PRO の道具もいま開けるか。先行版のあいだは true。
- *   ここを状態から渡しているのは、Phase 5 で課金が入ったあとに
- *   「PRO も開きます」と書いたままの帯が残らないようにするため
+ * ツールカードには「中級」「上級」の札が付くが、操作制限は設けていない。
+ * 開いた錠前のイラストを左に配置し、すべてのツールを開けることを視覚的に伝える。
  */
 @Composable
 fun OpenAccessNotice(
-    proUnlocked: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val dimens = LocalPaDimens.current
@@ -65,13 +58,6 @@ fun OpenAccessNotice(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (proUnlocked) {
-                    Text(
-                        text = stringResource(R.string.open_access_body_pro),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }

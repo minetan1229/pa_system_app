@@ -59,9 +59,8 @@ fun PlaceholderScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
             )
-            AccessChip(access = tool.access)
             Text(
-                text = stringResource(R.string.placeholder_note, tool.phase),
+                text = stringResource(R.string.placeholder_note),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

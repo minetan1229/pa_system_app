@@ -3,19 +3,17 @@ package com.patoolbox.feature.patch
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.PatchSheetRepository
 import com.patoolbox.core.data.di.IoDispatcher
 import com.patoolbox.core.export.DocumentTables
 import com.patoolbox.core.export.PdfTableWriter
 import com.patoolbox.core.model.PatchRow
 import com.patoolbox.core.model.PatchSheet
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -26,10 +24,8 @@ import javax.inject.Inject
 
 data class PatchSheetUiState(
     val sheet: PatchSheet? = null,
-    val proStatus: ProStatus = ProStatus.Free,
 ) {
-    /** PDF出力は Pro 専用。 */
-    val canExport: Boolean get() = proStatus.isPro && sheet != null
+    val canExport: Boolean get() = sheet != null
 
     val rows: List<PatchRow> get() = sheet?.rows.orEmpty()
 
@@ -51,18 +47,14 @@ class PatchSheetViewModel @Inject constructor(
     private val repository: PatchSheetRepository,
     private val pdfWriter: PdfTableWriter,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
-    proGate: ProGate,
     savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
 
     private val sheetId: Long = savedStateHandle.get<Long>(KEY_SHEET_ID) ?: 0L
 
-    val uiState: StateFlow<PatchSheetUiState> = combine(
-        repository.observeWithRows(sheetId),
-        proGate.proStatus,
-    ) { sheet, proStatus ->
-        PatchSheetUiState(sheet = sheet, proStatus = proStatus)
-    }.stateIn(
+    val uiState: StateFlow<PatchSheetUiState> = repository.observeWithRows(sheetId)
+        .map { sheet -> PatchSheetUiState(sheet = sheet) }
+        .stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         initialValue = PatchSheetUiState(),

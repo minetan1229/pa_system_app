@@ -1431,13 +1431,6 @@ private fun PadSection(
             }
         },
     ) {
-        if (!uiState.canAddMorePads) {
-            PaNotice(
-                title = stringResource(R.string.showrunner_pads_limit),
-                tone = PaTone.WARNING,
-            )
-        }
-
         if (uiState.pads.isEmpty()) {
             Text(
                 text = stringResource(R.string.showrunner_pads_empty),
@@ -1462,7 +1455,7 @@ private fun PadSection(
 
         OutlinedButton(
             onClick = onImport,
-            enabled = uiState.canAddMorePads && !uiState.importing,
+            enabled = !uiState.importing,
             modifier = Modifier.fillMaxWidth().heightIn(min = dimens.minTouch),
         ) {
             Text(

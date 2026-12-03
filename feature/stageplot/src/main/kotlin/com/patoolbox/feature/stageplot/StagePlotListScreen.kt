@@ -98,15 +98,6 @@ fun StagePlotListScreen(
                 .padding(innerPadding)
                 .padding(horizontal = dimens.gutter),
         ) {
-            val limit = uiState.saveLimit
-            if (limit != null && !uiState.canCreate) {
-                Text(
-                    text = stringResource(R.string.stageplot_limit_reached, limit),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(vertical = dimens.gutterSmall),
-                )
-            }
 
             if (uiState.plots.isEmpty()) {
                 Column(

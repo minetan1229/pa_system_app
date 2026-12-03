@@ -5,7 +5,6 @@ import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.AudioCaptureEngine
 import com.patoolbox.core.audio.AudioInputDevice
 import com.patoolbox.core.audio.AudioPlaybackEngine
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.CalibrationRepository
 import com.patoolbox.core.dsp.LogSpectrumMapper
 import com.patoolbox.core.dsp.NoteNames
@@ -16,7 +15,6 @@ import com.patoolbox.core.dsp.SpectrumPipeline
 import com.patoolbox.core.dsp.WindowFunction
 import com.patoolbox.core.model.AudioInputType
 import com.patoolbox.core.model.CalibrationProfile
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlin.math.roundToInt
@@ -136,7 +134,6 @@ data class AnalyzerUiState(
         AudioInputDevice.BUILTIN_KEY,
         AudioInputType.BUILTIN_MIC,
     ),
-    val proStatus: ProStatus = ProStatus.Free,
     val error: String? = null,
     /** 「今流している音」を重ねて見るか */
     val compareEnabled: Boolean = false,
@@ -201,7 +198,6 @@ class AnalyzerViewModel @Inject constructor(
     private val captureEngine: AudioCaptureEngine,
     private val calibrationRepository: CalibrationRepository,
     private val playbackEngine: AudioPlaybackEngine,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AnalyzerUiState())
@@ -248,11 +244,6 @@ class AnalyzerViewModel @Inject constructor(
     val historySeconds: Double get() = spectrogram.historySize * pipeline.hopSeconds
 
     init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                _uiState.update { it.copy(proStatus = status) }
-            }
-        }
         // 未計測でも軸だけは描けるようにしておく。
         // 真っさらな画面より「20Hz〜20kHz の図が待っている」方が何をする画面か分かる
         _uiState.update { it.copy(frequencies = pipeline.frequencies) }
@@ -269,7 +260,6 @@ class AnalyzerViewModel @Inject constructor(
     fun start() {
         val current = _uiState.value
         if (current.isMeasuring) return
-        if (!current.proStatus.isPro) return
         if (!captureEngine.hasPermission()) {
             _uiState.update { it.copy(error = "マイクの許可がありません") }
             return

@@ -1,9 +1,8 @@
 #
 # PA Toolbox — dependency version catalog
 #
-# 商用配布のため、ここに追加する依存は「商用利用可のライセンス」でなければならない。
-# 許可リストは app/build.gradle.kts の licensee ブロックで機械的に強制している。
-# GPL / AGPL / LGPL / 非商用限定のライブラリは追加しないこと（詳細は THIRD_PARTY.md）。
+# MIT ライセンスでの OSS 公開に整合するよう、許可リスト外の依存ライセンスは
+# app/build.gradle.kts の licensee ブロックで機械的に検査している（詳細は THIRD_PARTY.md）。
 #
 [versions]
 # --- Build toolchain ---
@@ -41,7 +40,6 @@ coroutines = "1.11.0"
 serialization = "1.11.0"
 hilt = "2.60.1"
 room = "2.8.4"
-billing = "9.1.0"
 
 # --- Test ---
 junit4 = "4.13.2"
@@ -88,9 +86,6 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-compiler", version.r
 room-runtime = { group = "androidx.room", name = "room-runtime", version.ref = "room" }
 room-ktx = { group = "androidx.room", name = "room-ktx", version.ref = "room" }
 room-compiler = { group = "androidx.room", name = "room-compiler", version.ref = "room" }
-
-# --- Billing（Phase 5 で本実装。v8 以上が Play の必須要件） ---
-billing-ktx = { group = "com.android.billingclient", name = "billing-ktx", version.ref = "billing" }
 
 # --- Test ---
 junit4 = { group = "junit", name = "junit", version.ref = "junit4" }

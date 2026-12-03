@@ -3,10 +3,8 @@ package com.patoolbox.feature.measure
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.patoolbox.core.audio.SweepMeasurementEngine
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.calc.SpeedOfSound
 import com.patoolbox.core.dsp.RoomAnalysis
-import com.patoolbox.core.model.ProStatus
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,7 +59,6 @@ sealed interface MeasureState {
 
 data class MeasureUiState(
     val state: MeasureState = MeasureState.Idle,
-    val proStatus: ProStatus = ProStatus.Free,
     val sweepLength: SweepLength = SweepLength.NORMAL,
     val sweepLevel: SweepLevel = SweepLevel.MID,
     val temperatureCelsius: Double = 20.0,
@@ -84,19 +81,10 @@ data class MeasureUiState(
 @HiltViewModel
 class MeasureViewModel @Inject constructor(
     private val engine: SweepMeasurementEngine,
-    proGate: ProGate,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(MeasureUiState())
     val uiState: StateFlow<MeasureUiState> = _uiState.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            proGate.proStatus.collect { status ->
-                _uiState.update { it.copy(proStatus = status) }
-            }
-        }
-    }
 
     fun setSweepLength(length: SweepLength) {
         _uiState.update { it.copy(sweepLength = length) }
@@ -128,7 +116,6 @@ class MeasureViewModel @Inject constructor(
     fun measure() {
         val current = _uiState.value
         if (current.isMeasuring) return
-        if (!current.proStatus.isPro) return
         if (!engine.hasPermission()) {
             _uiState.update { it.copy(state = MeasureState.Failed("マイクの許可がありません")) }
             return

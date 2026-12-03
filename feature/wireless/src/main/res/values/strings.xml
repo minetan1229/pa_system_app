@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="wireless_title">ワイヤレス周波数調整</string>
-    <string name="wireless_pro">Pro が必要です</string>
 
     <string name="wireless_legal_title">使用可能な周波数は判定しません</string>
     <string name="wireless_legal_body">本機能は入力された組み合わせで混変調が起きるかを計算するだけです。どの周波数を使ってよいかは電波法と免許の条件で決まり、TVホワイトスペースは運用地点ごとに異なります。必ず機材の取扱説明書と免許の条件で確認してください。</string>

@@ -41,8 +41,6 @@ import com.patoolbox.core.calc.TaxRounding
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
 import com.patoolbox.core.model.Invoice
 import com.patoolbox.core.model.InvoiceLineItem
-import com.patoolbox.core.model.ProSource
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.ToolId
 import com.patoolbox.core.ui.DateTimeText
 
@@ -61,7 +59,6 @@ fun InvoiceListScreen(
         tool = ToolId.INVOICE,
         title = stringResource(R.string.invoice_title),
         onBack = onBack,
-        proStatus = uiState.proStatus,
         modifier = modifier,
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -199,7 +196,6 @@ fun InvoiceDetailScreen(
         tool = ToolId.INVOICE,
         title = uiState.invoice?.documentLabel ?: stringResource(R.string.invoice_title),
         onBack = onBack,
-        proStatus = ProStatus(isPro = true, source = ProSource.NONE),
         modifier = modifier,
         actions = {
             TextButton(onClick = { showHeader = true }) {

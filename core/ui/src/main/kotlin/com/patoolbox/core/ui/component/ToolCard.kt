@@ -118,13 +118,15 @@ fun ToolCard(
             modifier = Modifier.alpha(if (tool.implemented) 1f else 0.75f),
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(dimens.spaceXs)) {
-            AccessChip(access = tool.access)
-            if (showLevelBadge && tool.level != ToolLevel.BASIC) {
-                LevelChip(level = tool.level)
-            }
-            if (!tool.implemented) {
-                ComingSoonChip()
+        val showLevel = showLevelBadge && tool.level != ToolLevel.BASIC
+        if (showLevel || !tool.implemented) {
+            Row(horizontalArrangement = Arrangement.spacedBy(dimens.spaceXs)) {
+                if (showLevel) {
+                    LevelChip(level = tool.level)
+                }
+                if (!tool.implemented) {
+                    ComingSoonChip()
+                }
             }
         }
     }

@@ -12,7 +12,6 @@
     <string name="patch_row_count">%1$d ch</string>
     <string name="patch_updated">更新 %1$s</string>
 
-    <string name="patch_limit_reached">無料版で保存できるパッチ表は %1$d 件までです。Pro で無制限になります</string>
 
     <string name="patch_channel">CH</string>
     <string name="patch_source">音源・楽器</string>

@@ -60,8 +60,7 @@ import com.patoolbox.core.ui.R as CoreUiR
  * 「対処が要るほど出ているのか」で、周波数はその次に要る情報なので、
  * 数字の大小関係を判断の順番に合わせてある。
  *
- * 画面は縦にスクロールする。図・操作・読み取りを全部詰めると小さい端末では
- * 縦に収まらず、以前は一番下の開始ボタンが画面外に出て操作できなくなっていた。
+ * 画面は縦にスクロールする構成とし、小さい画面でも開始ボタンまで操作できるようにしている。
  */
 @Composable
 fun FftScreen(
@@ -79,11 +78,6 @@ fun FftScreen(
         modifier = modifier,
         title = stringResource(R.string.fft_title),
     ) { innerPadding ->
-        if (!uiState.proStatus.isPro) {
-            AnalyzerProNotice(modifier = Modifier.padding(innerPadding))
-            return@PaToolScaffold
-        }
-
         MicPermissionGate(modifier = Modifier.padding(innerPadding)) {
             KeepScreenOn(enabled = uiState.isMeasuring)
 
@@ -641,20 +635,3 @@ private fun ChipGroup(label: String, content: @Composable FlowRowScope.() -> Uni
 /** 何次まで倍音の線を引くか。5次まで見れば、ハムか共振かはほぼ判別できる */
 private const val HARMONIC_ORDERS = 5
 
-@Composable
-internal fun AnalyzerProNotice(modifier: Modifier = Modifier) {
-    val dimens = LocalPaDimens.current
-    Column(modifier = modifier.fillMaxSize().padding(dimens.gutter)) {
-        Text(
-            text = stringResource(R.string.analyzer_pro),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.analyzer_pro_note),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
-        )
-    }
-}

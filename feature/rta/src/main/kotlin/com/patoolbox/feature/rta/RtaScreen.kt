@@ -180,25 +180,7 @@ internal fun RtaScreen(
                     modifier = Modifier.padding(horizontal = dimens.gutter),
                 )
 
-                if (uiState.mode == RtaMode.FEEDBACK && !uiState.proStatus.isPro) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(dimens.gutter),
-                        verticalArrangement = Arrangement.spacedBy(dimens.spaceSm),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.feedback_pro),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.feedback_note),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                } else if (uiState.mode == RtaMode.BAND) {
+                if (uiState.mode == RtaMode.BAND) {
                     BandContent(
                         uiState = uiState,
                         dimens = dimens,
@@ -217,15 +199,13 @@ internal fun RtaScreen(
                     )
                 }
 
-                if (!(uiState.mode == RtaMode.FEEDBACK && !uiState.proStatus.isPro)) {
-                    BottomButtons(
-                        isMeasuring = uiState.isMeasuring,
-                        onStart = onStart,
-                        onStop = onStop,
-                        onClear = if (uiState.mode == RtaMode.FEEDBACK) onClearFeedbackHistory else null,
-                        clearEnabled = uiState.feedbackTracks.isNotEmpty(),
-                    )
-                }
+                BottomButtons(
+                    isMeasuring = uiState.isMeasuring,
+                    onStart = onStart,
+                    onStop = onStop,
+                    onClear = if (uiState.mode == RtaMode.FEEDBACK) onClearFeedbackHistory else null,
+                    clearEnabled = uiState.feedbackTracks.isNotEmpty(),
+                )
             }
         }
     }
@@ -292,22 +272,14 @@ private fun ColumnScope.BandContent(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             BandResolution.entries.forEach { resolution ->
-                val locked = resolution.requiresPro && !uiState.proStatus.isPro
                 ToggleButton(
                     text = resolution.displayName,
                     selected = resolution == uiState.resolution,
-                    enabled = !locked,
+                    enabled = true,
                     onClick = { onResolution(resolution) },
                     minTouch = dimens.minTouch,
                 )
             }
-        }
-        if (!uiState.proStatus.isPro) {
-            Text(
-                text = stringResource(R.string.rta_pro_required),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
 
         Text(

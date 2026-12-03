@@ -148,7 +148,7 @@ internal fun ToolListScreen(
                     // 38個が札付きで並ぶ画面なので、ホームより先にここで
                     // 「札はロックではない」を言っておく必要がある
                     if (uiState.level != ExperienceLevel.ADVANCED) {
-                        OpenAccessNotice(proUnlocked = uiState.proStatus.isPro)
+                        OpenAccessNotice()
                     }
                 }
             }

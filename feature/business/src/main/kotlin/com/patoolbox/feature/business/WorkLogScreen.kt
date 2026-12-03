@@ -55,7 +55,6 @@ fun WorkLogScreen(
         tool = ToolId.WORK_LOG,
         title = stringResource(R.string.worklog_title),
         onBack = onBack,
-        proStatus = uiState.proStatus,
         modifier = modifier,
         floatingActionButton = {
             ExtendedFloatingActionButton(

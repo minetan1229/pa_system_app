@@ -144,7 +144,7 @@ fun SfxScreen(
                 ) {
                     Button(
                         onClick = { pickLauncher.launch(Unit) },
-                        enabled = uiState.canAddMore && !uiState.importing,
+                        enabled = !uiState.importing,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = dimens.minTouch),
@@ -156,17 +156,9 @@ fun SfxScreen(
                         )
                     }
                     Text(
-                        text = if (uiState.canAddMore) {
-                            stringResource(R.string.sfx_add_note)
-                        } else {
-                            stringResource(R.string.sfx_free_limit, SoundCue.FREE_LIMIT)
-                        },
+                        text = stringResource(R.string.sfx_add_note),
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (uiState.canAddMore) {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        } else {
-                            MaterialTheme.colorScheme.error
-                        },
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }

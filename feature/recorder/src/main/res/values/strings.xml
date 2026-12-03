@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="recorder_title">録音</string>
-    <string name="recorder_pro">Pro が必要です</string>
     <string name="recorder_idle">録音ボタンで開始します（WAV 16bit / 48kHz）</string>
     <string name="recorder_recording">録音中</string>
     <string name="recorder_start">録音開始</string>

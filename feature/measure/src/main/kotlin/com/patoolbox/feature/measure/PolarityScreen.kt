@@ -51,11 +51,6 @@ fun PolarityScreen(
         modifier = modifier,
         title = stringResource(R.string.polarity_title),
     ) { innerPadding ->
-        if (!uiState.proStatus.isPro) {
-            MeasureProNotice(modifier = Modifier.padding(innerPadding))
-            return@PaToolScaffold
-        }
-
         MicPermissionGate(modifier = Modifier.padding(innerPadding)) {
             KeepScreenOn(enabled = true)
 

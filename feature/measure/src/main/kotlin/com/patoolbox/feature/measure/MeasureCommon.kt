@@ -27,25 +27,6 @@ import com.patoolbox.core.designsystem.theme.LocalPaDimens
 import com.patoolbox.core.dsp.RoomAnalysis
 import kotlin.math.roundToInt
 
-/** Pro 専用ツールを無料で開いたときの本文。3画面で同じなのでまとめてある。 */
-@Composable
-internal fun MeasureProNotice(modifier: Modifier = Modifier) {
-    val dimens = LocalPaDimens.current
-    Column(modifier = modifier.fillMaxSize().padding(dimens.gutter)) {
-        Text(
-            text = stringResource(R.string.measure_pro),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = stringResource(R.string.measure_pro_note),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 8.dp),
-        )
-    }
-}
-
 /** スイープの長さとレベル、測定ボタン。 */
 @Composable
 internal fun MeasureControls(

@@ -22,9 +22,7 @@ import com.patoolbox.core.ui.identityColor
  * 計算機と同じく、ホームの各ツールから該当タブを開いた状態で入る。
  */
 enum class ReferenceTab(@param:StringRes val titleRes: Int, val tool: ToolId) {
-    // 単語を引く場面が一番多いので先頭に置く。以前は別画面（GlossaryScreen）に
-    // 切り出していたが、帯域チャートなどと同じ「リファレンス」の括りにまとめてほしい、
-    // というフィードバックを受けてタブに戻した
+    // 単語を引く場面が多いため、用語辞典をリファレンスタブの先頭に配置する。
     GLOSSARY(R.string.reference_tab_glossary, ToolId.GLOSSARY),
     CONNECTOR(R.string.reference_tab_connector, ToolId.CONNECTOR_REF),
     FREQUENCY(R.string.reference_tab_frequency, ToolId.FREQ_CHART),

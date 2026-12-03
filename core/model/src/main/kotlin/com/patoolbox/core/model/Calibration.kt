@@ -46,7 +46,7 @@ data class CalibrationProfile(
 
     /**
      * 表示してよい精度の目安。
-     * 有料で売る以上、どの状態で測っているかを隠さないための情報。
+     * どの校正状態で測定しているかを常に明示するための情報。
      */
     val confidence: CalibrationConfidence
         get() = when {

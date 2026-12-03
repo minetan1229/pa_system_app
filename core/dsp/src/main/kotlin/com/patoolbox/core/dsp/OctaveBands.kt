@@ -12,10 +12,6 @@ enum class BandResolution(val bandsPerOctave: Int, val displayName: String) {
     THIRD(3, "1/3 oct"),
     SIXTH(6, "1/6 oct"),
     TWELFTH(12, "1/12 oct"),
-    ;
-
-    /** 1/6・1/12 は Pro 専用。 */
-    val requiresPro: Boolean get() = this == SIXTH || this == TWELFTH
 }
 
 data class FrequencyBand(

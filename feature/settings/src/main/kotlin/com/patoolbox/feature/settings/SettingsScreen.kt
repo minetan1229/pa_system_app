@@ -52,7 +52,6 @@ fun SettingsScreen(
         onExperienceLevelChange = viewModel::onExperienceLevelChange,
         onConsoleTypeChange = viewModel::onConsoleTypeChange,
         onKeepScreenOnChange = viewModel::onKeepScreenOnChange,
-        onDebugProOverrideChange = viewModel::onDebugProOverrideChange,
         onBack = onBack,
         modifier = modifier,
     )
@@ -66,7 +65,6 @@ internal fun SettingsScreen(
     onExperienceLevelChange: (ExperienceLevel) -> Unit,
     onConsoleTypeChange: (ConsoleType) -> Unit,
     onKeepScreenOnChange: (Boolean) -> Unit,
-    onDebugProOverrideChange: (Boolean) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -178,34 +176,7 @@ internal fun SettingsScreen(
 
             HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
 
-            SectionTitle(stringResource(R.string.settings_section_pro))
-            Text(
-                text = stringResource(
-                    R.string.settings_pro_status,
-                    stringResource(
-                        if (uiState.proStatus.isPro) {
-                            R.string.settings_pro_status_pro
-                        } else {
-                            R.string.settings_pro_status_free
-                        },
-                    ),
-                ),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            if (uiState.isDebugBuild) {
-                SwitchRow(
-                    title = stringResource(R.string.settings_debug_pro),
-                    description = stringResource(R.string.settings_debug_pro_desc),
-                    checked = uiState.debugProOverride,
-                    onCheckedChange = onDebugProOverrideChange,
-                    minTouch = dimens.minTouch,
-                )
-            }
-
-            HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-
-            // 有料販売する前提なので、精度の限界と法的な使用範囲は設定画面から常に読めるようにしておく
+            // 精度の限界と法的な使用範囲は設定画面から常に確認できるようにしておく
             SectionTitle(stringResource(R.string.settings_section_legal))
             Text(
                 text = stringResource(R.string.settings_disclaimer),

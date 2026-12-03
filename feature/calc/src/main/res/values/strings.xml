@@ -71,10 +71,9 @@
     <string name="calc_imp_high_z_over">容量オーバーです</string>
     <string name="calc_imp_high_z_load">タップ合計から見た負荷 %1$s Ω</string>
 
-    <!-- タブ（Pro） -->
+    <!-- タブ（電源・カバレッジ） -->
     <string name="calc_tab_power">電源</string>
     <string name="calc_tab_coverage">カバレッジ</string>
-    <string name="calc_pro_required">この計算は Pro で使えます</string>
 
     <!-- 電源 -->
     <string name="calc_power_load">負荷</string>

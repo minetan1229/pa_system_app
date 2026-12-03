@@ -14,22 +14,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.ToolId
 import com.patoolbox.core.ui.component.PaToolScaffold
 
 /**
- * Phase 6 の運営ツールに共通する枠。
- *
- * 5画面（機材台帳・スナップショット・見積/請求・稼働記録・バックアップ）は
- * どれも「一覧して足して消す」形なので、外枠と Pro の案内をまとめてある。
+ * 運営ツール5画面（機材台帳・スナップショット・見積/請求・稼働記録・バックアップ）に共通する枠。
  */
 @Composable
 internal fun BusinessScaffold(
     tool: ToolId,
     title: String,
     onBack: () -> Unit,
-    proStatus: ProStatus,
     modifier: Modifier = Modifier,
     actions: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
@@ -45,18 +40,6 @@ internal fun BusinessScaffold(
         actions = { actions() },
         floatingActionButton = floatingActionButton,
     ) { innerPadding ->
-        if (!proStatus.isPro) {
-            Column(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(dimens.gutter),
-            ) {
-                Text(
-                    text = stringResource(R.string.business_pro),
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-            }
-            return@PaToolScaffold
-        }
 
         content(
             Modifier

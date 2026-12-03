@@ -3,11 +3,8 @@ package com.patoolbox.feature.job
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.patoolbox.core.billing.ProGate
 import com.patoolbox.core.data.JobRepository
 import com.patoolbox.core.model.Job
-import com.patoolbox.core.model.ProStatus
-import com.patoolbox.core.model.saveLimit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,31 +19,22 @@ import javax.inject.Inject
 
 data class JobListUiState(
     val jobs: List<Job> = emptyList(),
-    val proStatus: ProStatus = ProStatus.Free,
-) {
-    val saveLimit: Int? get() = proStatus.saveLimit()
-    val canCreate: Boolean get() = saveLimit?.let { jobs.size < it } ?: true
-}
+)
 
 @HiltViewModel
 class JobListViewModel @Inject constructor(
     private val repository: JobRepository,
-    proGate: ProGate,
 ) : ViewModel() {
 
-    val uiState: StateFlow<JobListUiState> = combine(
-        repository.observeAll(),
-        proGate.proStatus,
-    ) { jobs, proStatus ->
-        JobListUiState(jobs = jobs, proStatus = proStatus)
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-        initialValue = JobListUiState(),
-    )
+    val uiState: StateFlow<JobListUiState> = repository.observeAll()
+        .map { jobs -> JobListUiState(jobs = jobs) }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+            initialValue = JobListUiState(),
+        )
 
     fun create(name: String, onCreated: (Long) -> Unit) {
-        if (!uiState.value.canCreate) return
         viewModelScope.launch {
             val id = repository.create(Job(name = name.ifBlank { DEFAULT_NAME }))
             onCreated(id)

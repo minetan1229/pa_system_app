@@ -41,7 +41,7 @@ object DataStoreModule {
 
     /**
      * DSP や FFT のような CPU バウンドな処理はこちら。
-     * 計測スレッドは Phase 1 でネイティブ側に専用スレッドを立てるため、ここには載せない。
+     * 音声計測スレッドは AudioCaptureEngine 側で専用管理するため、ここには載せない。
      */
     @Provides
     @Singleton

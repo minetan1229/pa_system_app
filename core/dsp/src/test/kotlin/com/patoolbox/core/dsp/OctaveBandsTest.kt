@@ -75,12 +75,4 @@ class OctaveBandsTest {
         assertThat(sixth).isAtLeast(third * 2 - 2)
         assertThat(twelfth).isAtLeast(third * 4 - 4)
     }
-
-    @Test
-    fun `1_6と1_12はProが必要`() {
-        assertThat(BandResolution.FULL.requiresPro).isFalse()
-        assertThat(BandResolution.THIRD.requiresPro).isFalse()
-        assertThat(BandResolution.SIXTH.requiresPro).isTrue()
-        assertThat(BandResolution.TWELFTH.requiresPro).isTrue()
-    }
 }

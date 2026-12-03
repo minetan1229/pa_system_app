@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.patoolbox.core.designsystem.theme.LocalPaDimens
-import com.patoolbox.core.model.ProStatus
 import com.patoolbox.core.model.Snapshot
 import com.patoolbox.core.model.SnapshotChannel
 import com.patoolbox.core.model.ToolId
@@ -58,7 +57,6 @@ fun SnapshotListScreen(
         tool = ToolId.SNAPSHOT,
         title = stringResource(R.string.snapshot_title),
         onBack = onBack,
-        proStatus = uiState.proStatus,
         modifier = modifier,
         floatingActionButton = {
             ExtendedFloatingActionButton(
@@ -206,8 +204,6 @@ fun SnapshotDetailScreen(
         tool = ToolId.SNAPSHOT,
         title = snapshot?.title ?: stringResource(R.string.snapshot_title),
         onBack = onBack,
-        // 一覧で Pro を確認済み。ここで再度弾くと編集途中に閉じてしまう
-        proStatus = ProStatus(isPro = true, source = com.patoolbox.core.model.ProSource.NONE),
         modifier = modifier,
     ) { contentModifier ->
         val current = snapshot ?: return@BusinessScaffold

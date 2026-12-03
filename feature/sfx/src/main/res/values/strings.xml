@@ -7,7 +7,6 @@
     <string name="sfx_add">SE を追加</string>
     <string name="sfx_importing">取り込み中…</string>
     <string name="sfx_add_note">選んだ音はアプリ内にコピーされます。以後は圏外でも鳴ります。長押しで名前・音量・ループ・色を変えられます。</string>
-    <string name="sfx_free_limit">無料版で持てるパッドは %1$d 枚までです。Pro にすると制限がなくなります。</string>
 
     <string name="sfx_empty_title">まだ SE がありません</string>
     <string name="sfx_empty_body">下の「SE を追加」から端末内の音声を選んでください。取り込んだ時点でアプリ内にコピーするので、元のファイルを消しても、圏外でも鳴ります。</string>

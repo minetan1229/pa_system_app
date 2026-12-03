@@ -54,11 +54,6 @@ fun DelayFinderScreen(
         modifier = modifier,
         title = stringResource(R.string.delay_finder_title),
     ) { innerPadding ->
-        if (!uiState.proStatus.isPro) {
-            MeasureProNotice(modifier = Modifier.padding(innerPadding))
-            return@PaToolScaffold
-        }
-
         MicPermissionGate(modifier = Modifier.padding(innerPadding)) {
             KeepScreenOn(enabled = true)
 
