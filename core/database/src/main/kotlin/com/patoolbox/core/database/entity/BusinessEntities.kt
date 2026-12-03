@@ -6,7 +6,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 /**
- * Phase 6 の運営まわりのテーブル。
+ * 機材台帳・スナップショット・見積/請求・稼働記録まわりのテーブル。
  *
  * enum は序数ではなく **名前の文字列** で持つ。序数で保存すると、
  * enum に項目を足して並びが変わった瞬間に、既存データの意味が静かに入れ替わる。

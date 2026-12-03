@@ -2,8 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      Phase 0 では権限を一切要求しない。
-      RECORD_AUDIO / FOREGROUND_SERVICE_MICROPHONE は計測エンジンを入れる Phase 1 で追加する。
+      音声計測・録音機能でマイク権限を使用する。
     -->
 
     <application

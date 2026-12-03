@@ -4,7 +4,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-// 配色の考え方（Claude をモチーフに組み直したもの）
+// 配色の考え方（温かみのある紙面ベースと視認性重視のアクセント）
 //
 // 1. **地は白ではなく生成りの紙**。#F0EEE6 を地に、#FAF9F5 をカードに使う。
 //    暗色側も純黒ではなく炭色（#1F1E1D）まで。長時間見る道具なので、

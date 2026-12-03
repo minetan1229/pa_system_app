@@ -12,4 +12,4 @@ dependencies {
 }
 
 // PDF は Android 標準の android.graphics.pdf.PdfDocument で書く。
-// iText は AGPL なので有料アプリには使えない（THIRD_PARTY.md 参照）。
+// コピーレフト（AGPL）を避け MIT 公開方針と整合させるため、Android 標準の PdfDocument を使用する（THIRD_PARTY.md 参照）。
